@@ -1,0 +1,5 @@
+# The local shared server stores team requests here.
+/relay-data/
+.env
+.env.*
+.DS_Store

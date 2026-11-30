@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:03,500
+Meet Relay, the dispatch desk for security leads.
+
+2
+00:00:03,500 --> 00:00:06,600
+Slack. Jira. GitHub. All three land with Mara.
+
+3
+00:00:06,600 --> 00:00:10,900
+Mara is 3.5 hours over budget. Theo has room.
+
+4
+00:00:10,900 --> 00:00:15,600
+Dispatch finds an InfraSec match, with handoff time included.
+
+5
+00:00:15,600 --> 00:00:19,600
+Relay suggests the move. You decide.
+
+6
+00:00:19,600 --> 00:00:22,200
+Confirmed. Theo now owns NET-418.
+
+7
+00:00:22,200 --> 00:00:26,400
+Three hours less estimated overload. Same work, better distributed.
+
+8
+00:00:26,400 --> 00:00:30,000
+A queue shows the pile. Relay shows the move.

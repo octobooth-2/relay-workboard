@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#122b29">
+<meta name="relay-mode" content="standalone">
+<meta name="description" content="Relay is a private workboard for security team requests, deadlines and handoffs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23132e2a'/%3E%3Cpath d='M5 22l9-13h6l-9 13zm10 0 9-13h4l-9 13z' fill='%23c9f693'/%3E%3C/svg%3E">
+<title>Relay / Security workboard</title>
+<style>:root {
+  color-scheme: light;
+  --paper:#f5f6f2; --card:#fff; --ink:#192c28; --muted:#576961; --soft:#738078;
+  --line:#dce2da; --line2:#e9ede6; --forest:#174438; --lime:#c6f398;
+  --rail:#142d29; --railw:214px; --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{min-height:100%;background:var(--paper)}
+body{margin:0;color:var(--ink);background:var(--paper)}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:0;background:none;text-align:inherit}
+a{color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #448975;outline-offset:3px}
+button:disabled{cursor:default;opacity:.55}
+button,a,input,select,textarea{touch-action:manipulation}
+button,.btn,.metric,.rail-person,.rail-link{transition:background .15s,color .15s,border-color .15s,box-shadow .15s,transform .15s}
+button .ico,a .ico,.ico{flex-shrink:0;vertical-align:middle}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,strong,b{font-weight:650}
+.skip{position:fixed;left:10px;top:-60px;z-index:20;padding:9px 16px;border-radius:6px;background:white;color:var(--forest)}
+.skip:focus{top:8px}
+#shell{min-height:100vh}
+#rail{position:fixed;inset:0 auto 0 0;width:var(--railw);display:flex;flex-direction:column;background:radial-gradient(ellipse at 12% 0%,#1d3b34 0%,transparent 51%),var(--rail);color:#e5eee7;z-index:6;border-right:1px solid #264039}
+.brand{display:flex;align-items:center;gap:11px;padding:31px 23px 34px}
+.brand-mark{box-shadow:0 3px 14px #081f193d;border-radius:10px}
+.brand>div{display:grid;gap:4px}
+.brand b{font-size:30px;letter-spacing:-1.9px;line-height:.98;font-weight:690}
+.brand b span{color:var(--lime)}
+.brand small{font:8px/1.2 var(--mono);letter-spacing:1.55px;color:#b9cbbf;white-space:nowrap}
+.rail-scroll{overflow:auto;flex:1;min-height:0;padding:0 12px}
+.rail-label,.label,.kicker,.brief-tag,.queue-head,.table-head{font-family:var(--mono);font-weight:600;letter-spacing:1.3px;font-size:10px;line-height:1.3}
+.rail-label{font-size:9px;color:#a6bcb0;margin:0 11px 11px;display:flex;align-items:center;justify-content:space-between}
+.rail-label span{color:#8eaa9b;letter-spacing:.6px}
+.rail-link,.rail-person{width:100%;color:#d1dfd5;display:flex;align-items:center;gap:11px;border:1px solid transparent;border-radius:8px;min-height:40px;padding:0 11px;font-size:13px;font-weight:510;margin:3px 0}
+.rail-link:hover,.rail-person:hover,.rail-person.selected{background:#24433a;color:white}
+.rail-link.current{background:#324f3f;color:#e3ffc6;border-color:#416047;box-shadow:inset 2px 0 0 #b6e68e}
+.rail-link em{font:10px/17px var(--mono);margin-left:auto;background:#29453c;color:#c5d8ca;min-width:22px;border-radius:5px;text-align:center;font-style:normal;padding:0 4px}
+.rail-link .lime-count{background:#415a3d;color:#dcffb8}
+.rail-divider{margin:25px 10px 24px;height:1px;background:#385047}
+.rail-person{min-height:39px;font-size:12px;margin:2px 0}
+.rail-person>span:not(.avatar),.roster-name,.load-person,.subject{min-width:0}
+.rail-person>span:not(.avatar){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rail-person small{font:9px var(--mono);color:#b4c5ba;border:1px solid #496153;border-radius:4px;padding:2px 4px;margin-left:auto}
+.avatar{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font:650 11px var(--mono);letter-spacing:-.4px;border:1px solid #0000000c}
+.av-sm{width:26px;height:26px;font-size:9px}
+.av-p1{color:#73462e;background:#f2d8be}.av-p2{color:#2c5967;background:#cbe1e9}.av-p3{color:#4b406a;background:#ded6ef}.av-p4{color:#315c45;background:#cde4d1}.av-p5{color:#70513a;background:#eadfc4}.av-none{background:#eff1ea;color:#69756b}
+.rail-person .avatar{width:23px;height:23px;font-size:8px}
+.rail-foot{padding:10px 12px 18px}
+.rail-foot .rail-link{font-size:12px}
+.rail-storage{border-top:1px solid #395046;margin:10px 9px 0;padding-top:16px;display:flex;align-items:center;gap:10px;color:#bacfc1}
+.rail-storage>div{display:grid;gap:2px}.rail-storage b{color:#d8e6db;font-size:11px;font-weight:550}.rail-storage span{font-size:10px;color:#b1c3b6}
+#workspace{margin-left:var(--railw);min-height:100vh}
+#top{min-height:55px;padding:0 clamp(22px,3vw,48px);background:#fafbf8;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px}
+.crumb,.top-tools,.today,.crumb-home,.dataset,.head-actions,.btn,.text-btn,.state,.chip,.positive-tag,.soft-tag,.pr-stage,.thread-count,.person-inline,.people-route,.detail-tags,.info-note,.search,.select-box{display:inline-flex;align-items:center}
+.crumb,.top-tools,.today,.crumb-home,.dataset,.head-actions,.btn,.text-btn,.person-inline,.people-route,.detail-tags,.info-note,.search,.select-box{gap:8px}
+.crumb{gap:11px;font-size:12px;color:var(--muted)}.crumb b{font-size:12px;color:#34473f;font-weight:600}.crumb-home>.ico{color:#647a6d}.slash{color:#9eaaa0}.top-tools{gap:17px}
+.today{font-size:11px;color:var(--muted);gap:7px}
+.dataset{padding:4px 8px;border-radius:5px;font:10px/1.3 var(--mono);letter-spacing:.1px;border:1px solid #e1d8b8;color:#705b2a;background:#f9f4e3;white-space:nowrap;gap:5px}
+.dataset.team{border-color:#cddfce;background:#ecf4e9;color:#3e614e}
+.dataset:hover{filter:brightness(.98)}
+#main{width:min(100%,1650px);margin:0 auto;padding:25px clamp(22px,3vw,48px) 36px;outline:0}
+.page-head{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:0 0 20px}
+.page-titles{min-width:0}
+.kicker{color:#58725f;display:flex;align-items:center;gap:7px;font-size:9px;letter-spacing:1.6px}
+.kicker i{width:6px;height:6px;background:#5a865d;transform:rotate(45deg);display:block}
+h1{font-size:clamp(29px,2.7vw,41px);letter-spacing:-1.7px;line-height:1.15;margin:6px 0 4px;font-weight:660;overflow-wrap:anywhere}
+.page-head p{font-size:13px;color:var(--muted);line-height:1.5}
+.head-actions{flex-shrink:0;gap:9px}
+.btn,.text-btn{justify-content:center;font-weight:600;line-height:1.2;text-decoration:none}
+.btn{border:1px solid #cdd7cd;border-radius:7px;padding:10px 13px;background:#fff;font-size:12px;min-height:37px;white-space:nowrap}
+.btn:hover,.select-box:hover{border-color:#a6b9a8;background:#f6f9f3}
+.btn.primary{border-color:#1d4435;background:#204b3a;color:#fff;box-shadow:0 1px 2px #172e2210}
+.btn.primary:hover{background:#153e2e;box-shadow:0 2px 6px #19382824}
+.btn.secondary{color:#2e5140}
+.btn.small{font-size:11px;padding:6px 10px;min-height:31px}
+.text-btn{background:transparent;color:#365b45;font-size:11px;padding:4px 0;white-space:nowrap;gap:5px}
+.text-btn:hover{color:#102f23;text-decoration:underline;text-underline-offset:3px}
+.icon-btn{width:32px;height:32px;display:inline-grid;place-items:center;border:1px solid transparent;border-radius:7px;color:var(--muted)}
+.icon-btn:hover{background:#f1f5ee;border-color:var(--line)}
+.select-box{position:relative;background:#fff;border:1px solid #d3dbd1;border-radius:7px;gap:0;min-height:36px;color:#46594d;overflow:hidden}
+.select-box select{height:35px;padding:0 29px 0 11px;border:0;background:transparent;appearance:none;font-size:12px;max-width:190px}
+.select-box>.ico:first-child:not(:last-child){position:absolute;left:10px;pointer-events:none}
+.select-box>.ico:last-child{position:absolute;right:9px;pointer-events:none}
+.scope-select select{padding-left:32px;max-width:180px}
+.select-box:focus-within,.search:focus-within{outline:2px solid #589774;outline-offset:1px}
+.select-box select:focus-visible,.search input:focus-visible{outline:none}
+.brief{position:relative;isolation:isolate;overflow:hidden;min-height:125px;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px;padding:22px 24px;background:linear-gradient(107deg,#183b32 0,#214d3d 56%,#173b32 100%);color:#f4faee;border:1px solid #214636;border-radius:13px;box-shadow:0 2px 4px #172e2209}
+.brief-copy{z-index:1;max-width:73%;position:relative}
+.brief-tag{display:flex;align-items:center;gap:9px;color:#d4e7cc;letter-spacing:1.7px;font-size:9px}
+.brief-tag>i{height:1px;width:17px;background:#80a686}
+.beacon{width:7px;height:7px;background:#c8f49b;border-radius:50%;box-shadow:0 0 0 4px #b6ed891c}
+.brief h2{font-size:clamp(22px,2.1vw,31px);letter-spacing:-1.15px;line-height:1.2;margin:9px 0 3px;color:#f7fbef}
+.brief p{color:#d0e1d1;font-size:12px;line-height:1.5}
+.brief-art{position:absolute;z-index:-1;right:0;top:0;width:42%;height:100%;mask-image:linear-gradient(to right,transparent,#000 22%);opacity:.85}
+.brief-btn{display:inline-flex;align-items:center;gap:7px;margin-left:auto;margin-top:38px;flex-shrink:0;position:relative;border-radius:6px;border:1px solid #7e9f81;background:#214a39ed;color:#eeffe2;font-size:11px;font-weight:570;padding:7px 10px;box-shadow:0 2px 4px #102e1d24}
+.brief-btn:hover{background:#355f44;border-color:#b9daaa}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:17px}
+.metric,.panel{background:var(--card);border:1px solid var(--line);border-radius:11px;box-shadow:0 2px 4px #32412b04}
+.metric{padding:13px 15px 12px;min-width:0;position:relative;text-align:left;overflow:hidden}
+.metric:hover{border-color:#a8bda8;transform:translateY(-1px);box-shadow:0 4px 12px #263e260b}
+.metric-top{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:12px;font-weight:570;color:#485a50}
+.metric-icon,.source-mark,.device-icon,.empty-icon{display:inline-grid;place-items:center;flex-shrink:0}
+.metric-icon{width:26px;height:26px;border-radius:7px}
+.mint{background:#e8f3e5;color:#42724c}.amber{background:#faf0d9;color:#8d662b}.blue{background:#e7f0f3;color:#4b7183}.violet{background:#f0eaf7;color:#755788}
+.metric-number{font-variant-numeric:tabular-nums;font-weight:630;letter-spacing:-1.7px;line-height:1.07;font-size:33px;margin:5px 0 4px}
+.metric-number small{font-size:20px;letter-spacing:-.7px;margin-left:2px;color:#476153;font-weight:580}
+.metric-info{display:block;color:var(--muted);font-size:11px;line-height:1.4}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.56fr) minmax(0,1fr);gap:15px;margin-bottom:16px}
+.panel{min-width:0;overflow:hidden}
+.panel-head{padding:18px 19px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.label{color:#6b796e;font-size:9px;letter-spacing:1.45px}
+.panel-head h2{font-size:20px;letter-spacing:-.8px;line-height:1.25;margin-top:4px}
+.panel-head .text-btn{margin-top:7px}
+.queue-head,.table-head{font-size:9px;text-transform:uppercase;letter-spacing:.9px;color:#667468;background:#f8faf6;border-block:1px solid var(--line2)}
+.queue-head{padding:7px 19px;display:flex;justify-content:space-between}
+.queue-row{display:flex;align-items:center;gap:10px;min-height:53px;padding:8px 18px;border-bottom:1px solid var(--line2)}
+.queue-row:last-child,.load-row:last-child{border-bottom:0}
+.queue-row:hover,.list-row:hover{background:#fafcf8}
+.source-mark{width:30px;height:30px;border-radius:8px;border:1px solid #00000008}
+.s-slack{background:#f3eaf1;color:#805776}.s-jira{background:#eaf0fb;color:#466aab}.s-github{background:#edf0eb;color:#45574b}.s-other{background:#f4efe4;color:#826b46}
+.subject{flex:1}
+.subject button{display:block;max-width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:12.5px;line-height:1.4;font-weight:610;letter-spacing:-.13px;padding:2px 0;color:#25382b}
+.subject button:hover{text-decoration:underline;text-underline-offset:2px;color:var(--forest)}
+.subject small{display:block;font:10px/1.45 var(--mono);color:#657467;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.subject small span{color:#9da99c}
+.chip,.state,.positive-tag,.soft-tag,.pr-stage,.thread-count{gap:5px;font-size:10.5px;font-weight:580;line-height:1.35}
+.chip{border:1px solid transparent;border-radius:5px;padding:3px 6px;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}
+.chip i,.state i,.load-legend i,.horizon-dot{display:inline-block;width:5px;height:5px;background:currentColor;border-radius:50%;flex:none}
+.clock-late,.clock-closed-late{color:#9d3e2e;background:#fbece7;border-color:#f1d2c7}.clock-soon{color:#835917;background:#fff4d8;border-color:#efdfb6}.clock-ontrack,.clock-met,.clock-closed{color:#42664e;background:#edf5ea;border-color:#dbe8d6}.clock-none{color:#657168;background:#f3f4f0;border-color:#e1e4db}
+.panel-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fcfdfb;border-top:1px solid var(--line2);padding:10px 18px;color:#69796a;font-size:10px}
+.panel-foot span:last-child{font-family:var(--mono);font-size:9px;text-align:right}
+.load-legend{display:flex;justify-content:space-between;gap:5px;align-items:center;padding:7px 18px;border-block:1px solid var(--line2);background:#f8faf6;color:#627164;font-size:10px}
+.load-legend>span:first-child{display:inline-flex;align-items:center;gap:6px}.load-legend i{background:#73a481}
+.load-list{padding:2px 17px}
+.load-row{width:100%;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--line2);padding:8px 0;min-height:48px}
+.load-row:hover .load-person strong{color:#2b6541;text-decoration:underline}
+.load-person{flex:1;display:grid;gap:6px}
+.load-name{display:flex;align-items:center;min-width:0;gap:6px;flex-wrap:wrap}.load-name small{font:9px/1.1 var(--mono);color:#905b28;white-space:nowrap}
+.load-person strong{text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:12px;line-height:1.1;font-weight:580}
+.meter{display:block;width:100%;height:5px;overflow:hidden;border-radius:4px;background:#e8eee5}
+.meter b{height:100%;display:block;background:repeating-linear-gradient(90deg,transparent 0,transparent 10px,#ffffff5c 10px,#ffffff5c 11px),#78a98b;border-radius:4px}
+.meter.over b{background:repeating-linear-gradient(90deg,transparent 0,transparent 10px,#ffffff66 10px,#ffffff66 11px),#cc9260}
+.meter.unset{background:repeating-linear-gradient(120deg,#f1f2ed 0,#f1f2ed 3px,#e6e9e1 3px,#e6e9e1 5px)}
+.load-amount{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;min-width:66px;white-space:nowrap;font-size:11px}
+.load-amount small{font-size:10px;color:#6b796d}.load-amount strong{font-weight:600}.over-text{color:#98632d}
+.panel-note,.roster-intro{font-size:11px;line-height:1.5;color:var(--muted);padding:10px 18px 13px}
+.panel-note{border-top:1px solid var(--line2)}
+.handoff-card{padding:18px 20px 21px;border-top:1px solid var(--line2)}
+.handoff-card.compact{background:linear-gradient(115deg,#f6faf1,white 88%)}
+.handoff-tags,.peek-ref{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.positive-tag,.soft-tag,.pr-stage{padding:4px 7px;border-radius:5px}
+.positive-tag{background:#e9f4dc;color:#42632c;border:1px solid #d7e7c7}
+.soft-tag,.pr-unknown,.pr-draft,.pr-closed{background:#f1f3ee;color:#626d62}
+.handoff-card h3,.settings-body h3,.pr-detail h3{margin:11px 0 8px;font-size:17px;letter-spacing:-.45px}
+.people-route{font-size:12px;flex-wrap:wrap;gap:7px}.people-route>.ico{color:#67836d;margin:0 4px}
+.handoff-card p{font-size:12px;color:var(--muted);margin:10px 0 12px}
+.horizon-row{width:100%;display:flex;align-items:center;gap:10px;border-top:1px solid var(--line2);padding:9px 18px}
+.horizon-row:hover,.pr-peek button:hover{background:#f7faf4}
+.horizon-dot{width:7px;height:7px}.horizon-dot.blocked{background:#aa94c6}.horizon-dot.incoming{background:#6e97a9}.horizon-dot.unscheduled{background:#a2a59a}.horizon-dot.later{background:#8aa776}
+.horizon-name,.horizon-val,.pr-peek button,.roster-name,.compare>div{display:grid;gap:2px}
+.horizon-name b{font-size:12px}.horizon-name small,.horizon-val small,.roster-name small{font-size:10px;color:var(--muted)}
+.horizon-val{margin-left:auto;text-align:right;font-size:12px;white-space:nowrap}
+.future-item{width:100%;display:grid;gap:4px;padding:11px 18px;background:#f7faf4;border-top:1px solid var(--line2)}.future-item strong{font-size:12px;overflow-wrap:anywhere}.future-item strong span{color:#547059}.future-item:hover strong{text-decoration:underline}
+.strip{margin-top:16px}
+.pr-peek{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line2)}
+.pr-peek button{padding:16px 18px;border-right:1px solid var(--line2);gap:5px;overflow-wrap:anywhere}
+.pr-peek button:last-child{border:0}.peek-ref{color:#5d7161;font:10px var(--mono);gap:6px}.pr-peek strong{font-size:13px}.pr-peek small{font-size:11px;color:var(--muted)}
+.tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:16px 18px}
+.search{gap:8px;padding:0 9px;border:1px solid #d3dbd1;border-radius:7px;min-width:150px;flex:1;max-width:325px;color:#667668}
+.search input{padding:8px 0;min-width:0;width:100%;background:transparent;border:0;font-size:12px;color:var(--ink)}
+.tools-count{margin-left:auto;font:10px var(--mono);color:var(--muted)}
+.table-head,.list-row{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1.12fr) minmax(0,1.05fr) minmax(110px,.9fr);column-gap:13px;align-items:center;padding:10px 18px}
+.table-head{min-height:34px}.list-row{min-height:66px;border-bottom:1px solid var(--line2);font-size:12px}
+.list-row:last-child{border-bottom:0}.list-row>div{min-width:0;overflow-wrap:anywhere}
+.list-row .subject button,.list-row .subject small{white-space:normal;overflow-wrap:anywhere}
+.entity,.owner-cell,.peek-ref,.device-icon,.person-inline{display:flex;align-items:center;gap:9px}
+.row-sub{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+.pr-table .table-head,.pr-table .list-row{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr) minmax(0,1.35fr) minmax(85px,.65fr)}
+.state{color:#4b6252}.state-ours i{color:#507a5c}.state-theirs i{color:#9877a8}.state-incoming i{color:#688da2}.state-done i{color:#8b988c}
+.pr-review,.pr-reviewing{background:#eaf0f8;color:#476689}.pr-changes{background:#fbefd9;color:#825d29}.pr-merge,.pr-merged{background:#e7f2e4;color:#426744}
+.thread-count{color:#51715a}.has-threads{color:#825d29}
+.dispatch-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.compare>div{border:1px solid var(--line);border-radius:8px;padding:12px;background:#f8faf5}
+.compare small,.compare span{font-size:11px;color:var(--muted)}.compare b{font-size:20px;letter-spacing:-.7px}
+.rules{padding:0 20px 0 46px;list-style:decimal-leading-zero;margin:4px 0 13px}
+.rules li{padding:8px 0 8px 3px;color:#537357}
+.rules li::marker{font:11px var(--mono)}.rules b,.rules span{display:block}.rules b{font-size:13px;color:var(--ink)}.rules span{font-size:12px;color:var(--muted);margin-top:4px}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.settings-body{padding:8px 20px 20px}
+.settings-body p,.detail-body>p{font-size:13px;line-height:1.6;color:var(--muted);margin:9px 0 15px}
+.settings-body>small{font-size:11px;color:var(--muted)}.device-icon{width:34px;height:30px;color:#537259}
+.roster-intro{padding-top:0;font-size:12px;max-width:820px}.roster-row{display:flex;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid var(--line2)}
+.roster-name{min-width:120px}.roster-name b{font-size:13px}.roster-skills{font-size:12px;color:var(--muted);flex:1}
+.budget{font:11px var(--mono);color:#456349;white-space:nowrap}
+.empty{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:8px;padding:30px 19px}
+.empty-icon{width:42px;height:42px;background:#f1f6ed;border:1px solid #dce8d7;border-radius:11px;color:#63866a;margin-bottom:1px}
+.empty strong{font-size:15px}.empty p{max-width:42ch;font-size:12px;color:var(--muted)}.empty .btn{margin-top:6px}
+.loading,.start-error{margin:30px 0;color:var(--muted)}
+#storage-warning,.form-error{border:1px solid #ebcf9c;background:#fff5da;color:#79531b;font-size:13px;padding:10px 16px}
+#storage-warning{margin:12px clamp(22px,3vw,48px) 0;border-radius:7px}
+#toast{pointer-events:none;position:fixed;z-index:12;right:24px;bottom:24px;background:#1f4336;color:#f5fff1;padding:12px 18px;border-radius:8px;box-shadow:0 6px 22px #12281b26;font-size:13px;opacity:0;transform:translateY(12px);transition:.2s}
+#toast.visible{opacity:1;transform:translateY(0)}#toast:empty{display:none}
+.mobile-toggle,#veil{display:none}
+dialog{border:1px solid #ccd7c9;border-radius:14px;padding:0;width:min(535px,calc(100vw - 28px));max-width:100%;max-height:min(89vh,850px);color:var(--ink);background:#fff;box-shadow:0 20px 90px #0e241b44;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog.wide-dialog{width:min(625px,calc(100vw - 28px))}
+dialog::backdrop{background:#10291fc2;backdrop-filter:blur(3px)}
+.dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 22px 16px;border-bottom:1px solid var(--line);background:#fbfcf8;flex:none}
+.dialog-head h2{font-size:23px;letter-spacing:-.8px;line-height:1.24;margin-top:5px;outline:0;overflow-wrap:anywhere}
+.dialog-head>.icon-btn{flex:none}
+.dialog-scroll{overflow:auto;min-height:0;overscroll-behavior:contain}
+.form-error{margin:12px 20px;border-radius:6px}
+.detail-body,.form-body{padding:18px 22px;color:var(--ink)}
+.detail-tags{flex-wrap:wrap;gap:9px;font-size:12px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 12px;padding:18px 0}
+.facts>div,.detail-source>div,.check-line>span{display:grid;align-content:start;gap:5px;min-width:0;overflow-wrap:anywhere}
+.facts small,.detail-source small{font-size:11px;color:var(--muted)}.facts b{font-size:13px;align-self:start}.facts .avatar{width:20px;height:20px;font-size:8px}
+.detail-source,.pr-detail,.note,.info-note{border:1px solid var(--line);border-radius:8px;background:#f9fbf6}
+.detail-source{display:flex;align-items:center;gap:10px;padding:11px 12px}.detail-source strong{font-size:13px}.detail-source .text-btn{margin-left:auto}
+.note,.pr-detail{padding:13px 14px;margin-top:12px}.note p,.pr-detail p{font-size:12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:7px}
+.pr-detail .label{display:flex;align-items:center;gap:6px}.pr-detail h3{font-size:15px;overflow-wrap:anywhere}.pr-detail .text-btn{margin-top:6px}
+.activity{margin-top:14px;border-top:1px solid var(--line2);padding-top:11px;font-size:12px}.activity summary{cursor:pointer;font-weight:580}.activity summary span{color:var(--muted);font:10px var(--mono);margin-left:3px}
+.activity>div{display:grid;grid-template-columns:minmax(95px,.55fr) 1.5fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--line2);overflow-wrap:anywhere}.activity time{font:10px/1.4 var(--mono);color:var(--muted)}
+.dialog-foot{position:sticky;bottom:0;display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:13px 21px;background:#fbfcf9;border-top:1px solid var(--line);z-index:1}
+dialog[aria-busy=true] .dialog-foot{opacity:.6;pointer-events:none}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 15px}
+.full{grid-column:1/-1}
+.field{display:grid;align-content:start;gap:5px;min-width:0}
+.field>span,.skills legend{font-size:12px;font-weight:600;color:#3e5144}
+.field input,.field select,.field textarea{min-width:0;width:100%;border:1px solid #cbd6c9;background:white;border-radius:6px;padding:8px 9px;font-size:13px;line-height:1.35;color:#243b2b}
+.field textarea{resize:vertical}.field small,.check-line small{font-size:11px;color:var(--muted);line-height:1.4}
+.form-section{border-top:1px solid var(--line2);padding-top:14px;margin:16px 0 10px;font-size:15px;letter-spacing:-.2px}
+.check-line{display:flex;align-items:flex-start;gap:8px;font-size:12px;cursor:pointer}.check-line input,.skills input{accent-color:#345d40;margin:2px 0 0;width:15px;height:15px;flex:none}
+.check-line>span{gap:3px}.form-grid>.check-line{align-self:center}
+.pr-form{margin-top:15px;border:1px solid var(--line);background:#f7faf4;border-radius:8px;padding:12px}.pr-form>.form-grid{margin-top:13px}
+.skills{border:1px solid var(--line);border-radius:7px;margin:16px 0 0;display:flex;gap:10px 13px;flex-wrap:wrap;padding:11px}
+.skills label{font-size:12px;display:flex;align-items:center;gap:5px}.skills legend{padding:0 4px}
+.transfer-title{font-size:19px;margin:10px 0}.info-note{align-items:flex-start;padding:11px 12px;font-size:12px!important}.info-note .ico{margin-top:2px}
+.prose p:first-child{margin-top:0}.prose p:last-child{margin-bottom:0}.prose b{color:var(--ink)}.muted{color:var(--muted)}
+@media(min-width:1500px){:root{--railw:235px}.rail-link,.rail-person{font-size:14px}.queue-row{min-height:58px}.load-row{min-height:54px}.subject button{font-size:14px}.metric{padding:15px 18px}.brief{min-height:139px}}
+@media(max-width:1190px) and (min-width:931px){:root{--railw:187px}.brand{padding-left:19px}.rail-link,.rail-person{gap:8px;padding-left:9px}.page-head{align-items:flex-start}.head-actions{gap:6px}.scope-select select{max-width:150px}.dashboard-grid{grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:12px}.queue-row{padding-inline:13px;gap:7px}.queue-head,.panel-head{padding-inline:14px}.queue-row>.avatar{display:none}.load-list{padding-inline:12px}.load-row{gap:6px}.load-amount{min-width:56px}.table-head,.list-row{column-gap:8px;padding-inline:12px}.metric{padding-inline:11px}.scope-select>.ico:first-child{display:none}.scope-select select{padding-left:10px}.subject button{font-size:12px}}
+@media(max-width:930px){:root{--railw:215px}#workspace{margin:0}#rail{transform:translateX(-102%);visibility:hidden;transition:transform .18s,visibility .18s}.menu-open #rail{transform:translateX(0);visibility:visible}.menu-open{overflow:hidden}.mobile-toggle{display:inline-grid}#veil:not([hidden]){display:block;position:fixed;inset:0;z-index:5;background:#152d2366}.brand{padding-top:24px;padding-bottom:24px}#main{padding-top:20px}.page-head{gap:12px}.table-head,.list-row{column-gap:9px}.top-tools{gap:12px}}
+@media(max-width:720px){#top{padding:0 15px;min-height:49px}.crumb,.crumb b{font-size:11px}.crumb{gap:7px}.today{display:none}#main{padding:18px 15px 30px}.page-head{flex-wrap:wrap;margin-bottom:15px;gap:12px}.page-head h1{font-size:30px}.page-head p{font-size:12px}.head-actions{gap:8px}.brief{padding:18px;min-height:112px}.brief-copy{max-width:72%}.brief h2{font-size:23px}.brief-art{width:48%}.brief-btn{font-size:10px;padding:6px 8px}.metrics{gap:8px}.metric{padding:9px}.metric-top{font-size:11px}.metric-icon{width:22px;height:22px}.metric-info{font-size:10px}.metric-number{font-size:29px}.dashboard-grid,.dispatch-grid{grid-template-columns:1fr}.dashboard-grid{gap:13px;margin-bottom:13px}.load-list{padding-inline:18px}.load-row{min-height:43px}.load-person{grid-template-columns:minmax(90px,130px) 1fr;align-items:center;gap:11px}.load-amount{min-width:76px}.pr-peek{grid-template-columns:1fr}.pr-peek button{border-right:0;border-bottom:1px solid var(--line2)}.settings-grid{grid-template-columns:1fr}.roster-row{flex-wrap:wrap;gap:8px}.roster-skills{display:none}.budget{margin-left:auto}.table-head{display:none}.list-row,.pr-table .list-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 7px;padding:13px 15px}.list-row .entity{grid-column:1/-1}.list-row [data-label]{display:flex;align-items:flex-start;flex-direction:column;gap:2px}.list-row [data-label]::before{content:attr(data-label);font:9px var(--mono);text-transform:uppercase;color:#697b6d;letter-spacing:.6px;margin-bottom:2px}.list-row .owner-cell>.avatar{display:none}.tools{padding:12px;gap:7px}.tools .search{max-width:none;flex-basis:100%}.tools-count{font-size:9px}.list-table{border-top:1px solid var(--line2)}}
+@media(max-width:490px){.top-tools{gap:5px}.crumb-home .ico,.slash{display:none}.crumb-home{font-size:10px}.crumb b:before{content:"/";color:#92a194;margin-right:6px}.crumb{gap:5px}.mobile-toggle{width:28px}.kicker{font-size:8px}.page-head{margin-bottom:13px}.page-head p{line-height:1.4}.head-actions{width:100%;justify-content:space-between}.brief{padding:16px;display:block}.brief-copy{max-width:90%}.brief-tag{font-size:8px;letter-spacing:1.15px}.brief p{font-size:11px}.brief-btn{margin-top:10px}.brief-art{width:53%;opacity:.46}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:13px}.metric{padding:11px 12px}.metric-top{font-size:12px}.metric-number{margin:3px 0;font-size:28px}.panel-head{padding:15px 14px 12px}.panel-head h2{font-size:18px}.queue-row{gap:7px;padding:8px 12px;min-height:56px}.queue-row>.avatar{display:none}.queue-row .source-mark{width:26px;height:26px}.queue-row .subject button{white-space:normal;font-size:12px;line-height:1.25}.queue-row .chip{font-size:9px;padding:3px 5px}.queue-head,.panel-foot{padding-inline:13px}.panel-foot span{font-size:9px}.load-person{grid-template-columns:minmax(70px,100px) 1fr}.load-amount{min-width:58px}.panel-note{font-size:10px}.handoff-card{padding:15px}.compare{gap:7px}.compare>div{padding:9px}.compare b{font-size:18px}.form-grid{grid-template-columns:1fr}.dialog-head{padding:15px}.dialog-head h2{font-size:20px}.detail-body,.form-body{padding:14px 15px}.dialog-foot{padding:11px 14px}.facts{gap:13px 9px}.facts b{font-size:12px}.detail-source{flex-wrap:wrap}.settings-body{padding:5px 15px 16px}.roster-row{padding:11px 12px}.roster-name{min-width:80px}.roster-row .avatar{width:26px;height:26px;font-size:9px}.budget{font-size:10px}.tools .select-box select{max-width:150px;font-size:11px}.tools-count{display:none}.table-head,.horizon-val{font-size:11px}.people-route{font-size:11px}.top-tools .dataset{font-size:9px}#toast{bottom:12px;right:12px;max-width:calc(100% - 24px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to workboard</a>
+<noscript>Relay needs JavaScript to calculate deadlines and save requests. No external scripts are used.</noscript>
+<div id="shell">
+  <aside id="rail" aria-label="Workspace navigation"></aside>
+  <button id="veil" aria-label="Close navigation" tabindex="-1" hidden></button>
+  <div id="workspace">
+    <header id="top"></header>
+    <div id="storage-warning" role="status" hidden></div>
+    <main id="main" tabindex="-1"></main>
+  </div>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>// This module is also inlined into the standalone page by build.cjs.
+const Relay = (() => {
+  const HOUR = 3600000, WINDOW = 24 * HOUR, WATCH = 4 * HOUR, COST = 0.5;
+  const sources = ['Slack', 'Jira', 'GitHub', 'Other'];
+  const categories = ['SecOps', 'InfraSec', 'DevSecOps', 'Tooling', 'Code review'];
+  const states = {ours: 'Team to act', theirs: 'Waiting on others', incoming: 'Incoming', done: 'Resolved'};
+  const stages = {unknown: 'Unknown', draft: 'Draft', review: 'Ready for review', reviewing: 'In review', changes: 'Changes requested', merge: 'Ready to merge', merged: 'Merged', closed: 'Closed'};
+  const roles = ['Engineer', 'Engineer', 'Engineer', 'Engineer', 'Manager'];
+  function record(id, now) {
+    return {id, title: '', owner: '', source: 'Slack', ref: '', url: '', category: 'SecOps', state: 'ours', waitingOn: '', due: null, effort: null, transferable: false, note: '', pr: null, handoff: null, created: now, updated: now, resolved: null, log: []};
+  }
+  function seed(kind, now = Date.now()) {
+    const names = ['Mara Chen', 'Theo Brooks', 'Inez Costa', 'Sam Reed', 'Nia Bell'];
+    const skills = [['SecOps', 'InfraSec', 'Code review'], ['InfraSec', 'Code review'], ['SecOps', 'DevSecOps'], ['Tooling', 'DevSecOps', 'Code review'], []];
+    const members = roles.map((role, i) => ({id: `p${i+1}`, role, name: kind === 'sample' ? names[i] : i === 4 ? 'Team manager' : `Engineer ${i+1}`, capacity: kind === 'sample' ? [6, 5, 5, 5, 2][i] : null, skills: kind === 'sample' ? skills[i] : []}));
+    const board = {schema: 1, kind, members, items: []};
+    if (kind !== 'sample') return board;
+    function add(id, title, owner, category, source, ref, state, offset, effort, options = {}) {
+      const created = now - (20 + board.items.length * 3) * HOUR;
+      const r = {...record(id, created), title, owner, category, source, ref, state, due: offset == null ? null : now + offset * HOUR, effort, ...options};
+      if (r.state === 'done') r.resolved = now - 2 * HOUR;
+      r.updated = r.resolved || now - (18 + board.items.length * 7) * 60000;
+      r.log = [{at: created, text: 'Example request captured.'}, {at: r.updated, text: 'Example status recorded.'}];
+      board.items.push(r);
+    }
+    const pr = (ref, stage, threads) => ({ref, url: '', stage, threads, observed: now - 45 * 60000});
+    add('r101', 'Triage the partner SSO alert', 'p1', 'SecOps', 'Slack', '#sec-oncall', 'ours', -0.75, 2.5, {note: 'Identity Support needs a triage decision before they update the partner.'});
+    add('r102', 'Review identity boundary changes', 'p1', 'Code review', 'GitHub', 'identity/service#284', 'ours', 3, 1.5, {pr: pr('identity/service#284', 'changes', 3), note: 'Platform asked us to respond to three open review threads.'});
+    add('r103', 'Validate the egress allowlist', 'p1', 'InfraSec', 'Jira', 'NET-418', 'ours', 11, 3, {transferable: true, note: 'The proposed list, test evidence, and acceptance criteria are in the ticket. An InfraSec reviewer can take this over.'});
+    add('r104', 'Review the runner trust policy', 'p1', 'DevSecOps', 'Jira', 'BUILD-73', 'ours', 19, 2.5, {note: 'Confirm the proposed owner boundaries with Developer Experience.'});
+    add('r105', 'Approve the gateway policy rollout', 'p2', 'InfraSec', 'GitHub', 'edge/policy#91', 'ours', 1.5, 1, {pr: pr('edge/policy#91', 'merge', 0), note: 'The author recorded this as ready to merge after the final review.'});
+    add('r106', 'Confirm the edge rollout window', 'p2', 'InfraSec', 'Slack', '#edge-platform', 'theirs', 22, 2, {waitingOn: 'Edge Platform', note: 'Check back for their rollout date; the estimate is our follow-on work.'});
+    add('r107', 'Scope the billing webhook review', 'p3', 'SecOps', 'Slack', '#payments-eng', 'theirs', 5, 3, {waitingOn: 'Payments engineering', note: 'Waiting for an updated data-flow diagram before review.'});
+    add('r108', 'Assess the access exception', 'p3', 'SecOps', 'Jira', 'IAM-226', 'ours', 8, 2);
+    add('r109', 'Plan a rotation rehearsal', 'p3', 'DevSecOps', 'Jira', 'SEC-142', 'incoming', 72, 8, {note: 'Tentative request for the next release. Scope is not committed.'});
+    add('r110', 'Address scanner review threads', 'p4', 'Tooling', 'GitHub', 'secops/scanner#118', 'ours', 7, 3, {pr: pr('secops/scanner#118', 'changes', 4)});
+    add('r111', 'Release the token inventory exporter', 'p4', 'Tooling', 'GitHub', 'secops/inventory#52', 'theirs', 27, 1.5, {waitingOn: 'Observability reviewer', pr: pr('secops/inventory#52', 'review', null)});
+    add('r112', 'Automate exception expiry checks', 'p4', 'Tooling', 'Jira', 'SEC-156', 'ours', null, null, {note: 'No estimate or response target has been agreed yet.'});
+    add('r113', 'Update the image-signing hook', 'p4', 'DevSecOps', 'Slack', '#build-systems', 'incoming', null, 6);
+    add('r114', 'Confirm the vendor assessment scope', 'p5', 'SecOps', 'Other', 'Vendor intake', 'theirs', 28, null, {waitingOn: 'Procurement'});
+    add('r115', 'Publish the on-call coverage note', 'p5', 'SecOps', 'Slack', '#security-team', 'ours', 36, 1);
+    add('r116', 'Review service account ownership', '', 'InfraSec', 'Jira', 'IAM-241', 'incoming', 54, 4);
+    add('r117', 'Document the access review cadence', 'p2', 'InfraSec', 'GitHub', 'infra/runbooks#67', 'done', -1, 1, {pr: pr('infra/runbooks#67', 'merged', 0)});
+    return board;
+  }
+  const active = r => r.state !== 'done';
+  const near = (r, now) => r.state === 'ours' && r.due !== null && r.due <= now + WINDOW;
+  function clock(r, now) {
+    if (r.state === 'done') return r.due === null ? 'closed' : r.resolved > r.due ? 'closed-late' : 'met';
+    if (r.due === null) return 'none';
+    return r.due < now ? 'late' : r.due <= now + WATCH ? 'soon' : 'ontrack';
+  }
+  const watch = (r, now) => ['late', 'soon'].includes(clock(r, now));
+  const work = r => r.effort === null ? null : r.effort + (r.handoff ? COST : 0);
+  function total(rows) {
+    return {count: rows.length, hours: rows.reduce((v,r) => v + (work(r) ?? 0), 0), unknown: rows.filter(r => work(r) === null).length};
+  }
+  function forecast(rows, now) {
+    return {
+      near: total(rows.filter(r => near(r, now))),
+      later: total(rows.filter(r => r.state === 'ours' && r.due !== null && !near(r, now))),
+      unscheduled: total(rows.filter(r => r.state === 'ours' && r.due === null)),
+      blocked: total(rows.filter(r => r.state === 'theirs')),
+      incoming: total(rows.filter(r => r.state === 'incoming'))
+    };
+  }
+  function ordered(rows) {
+    return [...rows].sort((a,b) => Number(!active(a)) - Number(!active(b)) || (a.due ?? Infinity) - (b.due ?? Infinity) || b.updated - a.updated || a.id.localeCompare(b.id));
+  }
+  function suggestions(board, now) {
+    const load = new Map(board.members.map(m => [m.id, forecast(board.items.filter(r => r.owner === m.id), now)]));
+    const out = [];
+    for (const r of board.items) {
+      if (!r.transferable || r.handoff || !near(r, now) || r.effort === null || r.due - now < (r.effort + COST) * HOUR) continue;
+      const from = board.members.find(m => m.id === r.owner), a = load.get(r.owner);
+      if (!from || from.capacity === null || a.near.unknown || a.unscheduled.count) continue;
+      const relief = Math.min(r.effort, a.near.hours - from.capacity);
+      if (relief <= COST) continue;
+      const fits = [];
+      for (const to of board.members) {
+        const b = load.get(to.id), toAfter = b.near.hours + r.effort + COST;
+        if (to.id === from.id || !to.skills.includes(r.category) || to.capacity === null || b.near.unknown || b.unscheduled.count || toAfter > to.capacity) continue;
+        fits.push({r, from, to, relief, fromBefore: a.near.hours, fromAfter: a.near.hours - r.effort, toBefore: b.near.hours, toAfter});
+      }
+      fits.sort((a,b) => (b.to.capacity-b.toAfter) - (a.to.capacity-a.toAfter) || a.to.id.localeCompare(b.to.id));
+      if (fits.length) out.push(fits[0]);
+    }
+    return out.sort((a,b) => b.relief-a.relief || a.r.due-b.r.due);
+  }
+  function event(r, text, now) {
+    r.updated = now;
+    r.log = [...r.log, {at: now, text}].slice(-30);
+  }
+  function transfer(board, id, toId, now) {
+    const fit = suggestions(board, now).find(s => s.r.id === id && s.to.id === toId);
+    if (!fit) throw Error('This handoff no longer qualifies. Reopen Dispatch for a fresh comparison.');
+    fit.r.owner = toId;
+    fit.r.handoff = {from: fit.from.id, to: toId, at: now};
+    event(fit.r, `Handoff confirmed: ${fit.from.name} to ${fit.to.name}; 30 minutes added for coordination.`, now);
+  }
+  function nextActor(r, members) {
+    if (r.state === 'done') return 'No next action';
+    if (r.state === 'theirs') return r.waitingOn || 'External counterpart not named';
+    const owner = members.find(m => m.id === r.owner)?.name;
+    if (r.state === 'incoming') return owner ? `${owner} (triage)` : 'Team triage';
+    return owner || 'Team (unassigned)';
+  }
+  const string = (x, max, required = false) => typeof x === 'string' && x.length <= max && (!required || x.trim().length > 0);
+  const time = x => Number.isSafeInteger(x) && x > 0 && x < 8640000000000000;
+  const quantity = (x, max) => Number.isFinite(x) && x >= 0 && x <= max && Number.isInteger(x * 4);
+  const idOk = x => typeof x === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(x);
+  function linkOk(url) {
+    if (url === '') return true;
+    if (!string(url, 2048) || !/^https?:\/\//i.test(url)) return false;
+    try { const u = new URL(url); return !!u.hostname && !u.username && !u.password; } catch { return false; }
+  }
+  function check(board, kind) {
+    function test(ok, message) { if (!ok) throw Error(message); }
+    test(board && board.schema === 1 && board.kind === kind && ['sample','team'].includes(kind), 'Unrecognized workspace format.');
+    test(Array.isArray(board.members) && board.members.length === 5, 'The roster needs four engineers and one manager.');
+    const members = new Set();
+    for (const [i,m] of board.members.entries()) {
+      test(m && m.id === `p${i+1}` && string(m.name, 50, true) && m.role === roles[i], 'Invalid roster name or role.');
+      test(m.capacity === null || quantity(m.capacity, 24), 'Focus budgets must be 0-24 hours in quarter-hour increments.');
+      test(Array.isArray(m.skills) && m.skills.length <= categories.length && new Set(m.skills).size === m.skills.length && m.skills.every(s => categories.includes(s)), 'Invalid roster skills.');
+      members.add(m.id);
+    }
+    test(Array.isArray(board.items) && board.items.length <= 1000, 'This workspace supports up to 1,000 requests.');
+    const ids = new Set();
+    for (const r of board.items) {
+      test(r && idOk(r.id) && !ids.has(r.id), 'Invalid or duplicate request identifier.');
+      ids.add(r.id);
+      test(string(r.title, 140, true) && string(r.ref, 160) && string(r.note, 2000) && string(r.waitingOn, 100), 'Check the title, reference, counterpart and notes.');
+      test((members.has(r.owner) || r.owner === '') && sources.includes(r.source) && categories.includes(r.category) && Object.hasOwn(states, r.state), 'Invalid owner, source, discipline or response state.');
+      test(linkOk(r.url), 'Source links must be HTTP(S) URLs without embedded credentials.');
+      test(r.effort === null || (quantity(r.effort, 500) && r.effort > 0), 'Effort must be 0.25-500 hours in quarter-hour increments, or blank.');
+      test((r.due === null || time(r.due)) && time(r.created) && time(r.updated) && (r.state === 'done' ? time(r.resolved) : r.resolved === null), 'Invalid target or completion time.');
+      test(typeof r.transferable === 'boolean', 'Invalid handoff eligibility.');
+      test(r.handoff === null || (r.handoff && members.has(r.handoff.from) && r.handoff.to === r.owner && members.has(r.owner) && r.owner !== r.handoff.from && time(r.handoff.at)), 'Invalid confirmed handoff.');
+      if (r.pr !== null) {
+        const p = r.pr;
+        test(p && string(p.ref, 160, true) && linkOk(p.url) && Object.hasOwn(stages,p.stage), 'A linked PR needs a reference, a valid status and an optional HTTP(S) link without credentials.');
+        test(p.threads === null || (Number.isSafeInteger(p.threads) && p.threads >= 0 && p.threads <= 10000), 'Review threads must be a whole number from 0 to 10,000, or blank for unknown.');
+        test(time(p.observed), 'Missing PR observation time.');
+      }
+      test(Array.isArray(r.log) && r.log.length <= 30 && r.log.every(e => e && time(e.at) && string(e.text, 500, true)), 'Invalid activity history.');
+    }
+    return board;
+  }
+  return {HOUR, WINDOW, WATCH, COST, sources, categories, states, stages, record, seed, active, near, clock, watch, work, total, forecast, ordered, suggestions, transfer, event, nextActor, linkOk, check};
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Relay;
+</script>
+<script>(() => {
+  'use strict';
+  const R = Relay, $ = id => document.getElementById(id);
+  const rail = $('rail'), top = $('top'), main = $('main'), dialog = $('dialog');
+  const shared = document.querySelector('meta[name="relay-mode"]').content === 'shared';
+  const prefix = 'relay-workboard.v1.', pref = prefix + (shared ? 'shared-choice' : 'local-choice');
+  let board, rev = 0, kind = 'sample', generation = 0, busy = false, polling = false, warning = '', noticeTimer;
+  let page = 'overview', person = '', filter = 'open', source = '', query = '', prFilter = 'open', menu = false;
+  let modal = null, returnFocus = null;
+  const pages = {overview: 'Overview', requests: 'Request queue', prs: 'Pull requests', dispatch: 'Dispatch', settings: 'Workspace settings'};
+  const filters = {open:'All open', watch:'SLA watch', near:'Due work · next 24h', ours:'Team to act', theirs:'Waiting on others', incoming:'Incoming', undated:'No target set', done:'Resolved', all:'All requests'};
+  const icons = {
+    overview:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    requests:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 14h5l2 3h4l2-3h5M7 9h10"/>',
+    prs:'<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="18" r="2"/><path d="M6 7v10M18 16V9a3 3 0 0 0-3-3h-3m2-3-3 3 3 3"/>',
+    dispatch:'<path d="M3 17h4c4 0 4-10 9-10h5m-4-4 4 4-4 4M3 7h3m8 9 2 1h5m-4-4 4 4-4 4"/>',
+    settings:'<path d="m9 4 1-2h4l1 2 2 1 2 .3 2 3-1 2v3l1 2-2 3-2 .4-2 1-1 2h-4l-1-2-2-1-2-.4-2-3 1-2v-3l-1-2 2-3L7 5z"/><circle cx="12" cy="11.8" r="3"/>',
+    clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 6.5V12l3.5 2"/>', target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.3"/><circle cx="12" cy="12" r=".7"/>',
+    load:'<path d="M3 14h4l3-7 4 12 3-8h4"/>', layers:'<path d="m12 3 9 5-9 5-9-5zm-9 9 9 5 9-5m-18 9 9 5 9-5" transform="translate(0 -1) scale(1 .94)"/>',
+    waiting:'<path d="M5 5h14m-14 14h14M7 5c0 3 1 4 5 7-4 3-5 4-5 7M17 5c0 3-1 4-5 7 4 3 5 4 5 7"/>',
+    slack:'<path d="m9 3-3 18m11-18-3 18M3 9h18M2 15h18"/>', jira:'<path d="m12 3 9 9-9 9-9-9z"/><path d="m12 8 4 4-4 4-4-4z"/>',
+    link:'<path d="m9 15 6-6m-5-2 2-2a4 4 0 0 1 6 6l-2 2m-2 4-2 2a4 4 0 0 1-6-6l2-2"/>', external:'<path d="M13 4h7v7m0-7L10 14m-1-9H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>', arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>', chevron:'<path d="m9 5 7 7-7 7"/>', down:'<path d="m6 9 6 6 6-6"/>',
+    menu:'<path d="M3 6h18M3 12h18M3 18h18"/>', close:'<path d="m6 6 12 12M18 6 6 18"/>', check:'<path d="m4 12 5 5L20 6"/>', edit:'<path d="m4 16-1 5 5-1L20 8l-4-4zM13 7l4 4"/>',
+    users:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3c2 1 3 2 3 5"/>',
+    date:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>', flask:'<path d="M9 3h6m-5 0v6L4 18a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-9V3M7 15h10"/>',
+    server:'<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h1m-1 10h1"/>',
+    local:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 21h10m-5-4v4"/>',
+    search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>', signal:'<path d="M3 16v4m5-9v9m5-14v14m5-17v17"/>',
+    branch:'<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 8v8m0-2c8 0 12-1 12-6"/>', note:'<path d="M5 3h11l3 3v15H5zM8 10h8m-8 4h7"/>',
+    shield:'<path d="m12 3 8 3v5c0 5-3 8-8 11-5-3-8-6-8-11V6z"/><path d="m8 12 3 3 5-6"/>',
+    inbox:'<path d="m3 14 4-9h10l4 9v5H3zm0 0h5l2 3h4l2-3h5"/>', info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/>',
+    chat:'<path d="M3 4h18v13H9l-6 4z"/>', reset:'<path d="M3 10a9 9 0 1 1 1.5 8M3 4v6h6"/>', route:'<circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6"/>'
+  };
+  const ico = (name, n=18) => `<svg class="ico" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || ''}</svg>`;
+  const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const member = id => board.members.find(m => m.id === id);
+  const who = id => member(id)?.name || 'Unassigned';
+  const short = m => m.name.trim().split(/\s+/)[0];
+  const number = x => Number.isInteger(x) ? String(x) : String(Math.round(x*100)/100);
+  const hrs = x => x === null ? 'Not set' : `${number(x)}h`;
+  const fullDate = t => new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+  const shortDate = t => new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  const estim = t => `${hrs(t.hours)}${t.unknown ? ` + ${t.unknown} unknown` : ''}`;
+  const scoped = () => board.items.filter(r => !person || r.owner === person);
+  const roster = () => board.members.filter(m => !person || m.id === person);
+  const fits = now => R.suggestions(board, now).filter(x => !person || x.from.id === person || x.to.id === person);
+  const opts = (entries,value) => entries.map(([k,v]) => `<option value="${e(k)}"${k === value ? ' selected' : ''}>${e(v)}</option>`).join('');
+  const iconFor = src => ({GitHub:'prs',Slack:'slack',Jira:'jira',Other:'link'}[src] || 'link');
+  const sourceMark = src => `<span class="source-mark s-${e(src.toLowerCase())}" title="${e(src)}">${ico(iconFor(src),17)}</span>`;
+  function initials(name) {
+    const words = name.trim().split(/\s+/);
+    return (words[0].slice(0,1) + (words.length>1 ? words[words.length-1].slice(0,1) : words[0].slice(1,2))).toUpperCase();
+  }
+  const av = (id,small=false) => `<span class="avatar av-${e(id) || 'none'}${small?' av-sm':''}" aria-label="${e(who(id))}" title="${e(who(id))}">${id ? e(initials(who(id))) : '–'}</span>`;
+  const button = (act,label,icon='',cls='btn',attrs='') => `<button type="button" class="${cls}" data-act="${act}" ${attrs}>${icon ? ico(icon,16) : ''}${e(label)}</button>`;
+  const nav = (dest,label,cls='text-btn',attrs='') => button('nav',label,'',cls,`data-page="${dest}" ${attrs}`);
+  const goLink = (dest,label,attrs='') => `<button type="button" class="text-btn" data-act="nav" data-page="${dest}" ${attrs}>${e(label)} ${ico('arrow',14)}</button>`;
+  const empty = (icon,title,sub,action='') => `<div class="empty"><span class="empty-icon">${ico(icon,22)}</span><strong>${e(title)}</strong><p>${e(sub)}</p>${action}</div>`;
+  const tally = (n,text) => `${n} ${text}${n===1?'':'s'}`;
+  function duration(ms) {
+    if(Math.abs(ms)<60000) return '<1m';
+    const min=ms<0?Math.floor(-ms/60000):Math.ceil(ms/60000);
+    if (min<60) return `${min}m`;
+    if (min<1440) return `${Math.floor(min/60)}h${min%60 ? ` ${min%60}m` : ''}`;
+    return `${Math.floor(min/1440)}d${Math.floor(min%1440/60) ? ` ${Math.floor(min%1440/60)}h` : ''}`;
+  }
+  function deadline(r,now) {
+    const state=R.clock(r,now), d=r.due===null ? '' : duration(r.due-now);
+    return {state, text:({late:`${d} late`,soon:`Due in ${d}`,ontrack:`In ${d}`,none:'No target',closed:'Resolved',met:'Met target','closed-late':'Closed late'})[state]};
+  }
+  function clockPill(r,now) {
+    const c=deadline(r,now);
+    return `<span class="chip clock-${c.state}" data-clock="${r.id}" title="${e(r.due===null?'No response target set':fullDate(r.due))}"><i></i><span>${e(c.text)}</span></span>`;
+  }
+  const stateTag = r => `<span class="state state-${r.state}"><i></i>${e(R.states[r.state])}</span>`;
+  const stageTag = p => `<span class="pr-stage pr-${p.stage}">${e(R.stages[p.stage])}</span>`;
+  const threadCount = p => p.threads===null ? '<span class="muted">Unknown</span>' : `<span class="thread-count ${p.threads?'has-threads':''}">${ico(p.threads?'chat':'check',14)} ${p.threads} open</span>`;
+  const scopeSelect = () => `<label class="select-box scope-select">${ico('users',15)}<select id="scope" aria-label="View by person">${opts([['','Whole team'],...board.members.map(m=>[m.id,m.name])],person)}</select>${ico('down',12)}</label>`;
+  function header(eyebrow,title,sub,actions=true) {
+    return `<div class="page-head"><div class="page-titles"><div class="kicker"><i></i>${e(eyebrow)}</div><h1>${e(title)}</h1><p>${e(sub)}</p></div>${actions?`<div class="head-actions">${scopeSelect()}${button('new','New request','plus','btn primary')}</div>`:''}</div>`;
+  }
+  const panelHead = (eyebrow,title,action='') => `<div class="panel-head"><div><div class="label">${e(eyebrow)}</div><h2>${e(title)}</h2></div>${action}</div>`;
+  const logo = `<svg class="brand-mark" width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#c6f398"/><path d="M6 26 18 9h7L13 26zm11 0 8-12h5l-8 12z" fill="#123730"/></svg>`;
+  function railHtml(now) {
+    const count = board.items.filter(R.active).length, sug = R.suggestions(board,now).length;
+    const row=(id,tag='')=>`<button class="rail-link ${page===id&&(id!=='overview'||!person)?'current':''}" data-act="nav" data-page="${id}"${id==='overview'?' data-person=""':''}>${ico(id,18)}<span>${e(pages[id])}</span>${tag}</button>`;
+    return `<div class="brand">${logo}<div><b>Relay<span>.</span></b><small>SECURITY WORKBOARD</small></div></div>
+      <div class="rail-scroll"><div class="rail-label">WORKSPACE</div><nav>${row('overview')}${row('requests',`<em>${count}</em>`)}${row('prs')}${row('dispatch',sug?`<em class="lime-count">${sug}</em>`:'')}</nav>
+      <div class="rail-divider"></div><div class="rail-label">TEAM VIEWS <span>05</span></div><nav class="members-nav">${board.members.map(m=>`<button class="rail-person ${person===m.id?'selected':''}" data-act="person" data-person="${m.id}" aria-label="View ${e(m.name)}">${av(m.id,true)}<span>${e(m.name)}</span>${m.role==='Manager'?'<small>Lead</small>':''}</button>`).join('')}</nav></div>
+      <div class="rail-foot">${row('settings')}<div class="rail-storage">${ico(shared?'server':'local',15)}<div><b>${shared?'Shared server':'Local workspace'}</b><span>${shared?'One board across browsers':'Saved in this browser'}</span></div></div></div>`;
+  }
+  function topHtml(now) {
+    return `<div class="crumb"><button class="icon-btn mobile-toggle" data-act="menu" aria-label="Open navigation" aria-expanded="${menu}">${ico('menu')}</button><span class="crumb-home">${ico('shield',16)} Security workspace</span><span class="slash">/</span><b>${e(pages[page])}</b></div>
+      <div class="top-tools"><button class="dataset ${kind}" data-act="nav" data-page="settings">${ico(kind==='sample'?'flask':'layers',13)}${kind==='sample'?'Sample data':'Team data'}</button><span class="today">${ico('date',15)}${e(new Date(now).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))}</span></div>`;
+  }
+  const art = `<svg class="brief-art" viewBox="0 0 374 138" preserveAspectRatio="xMaxYMid slice" fill="none" aria-hidden="true"><defs><pattern id="grid" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#9cd7bb" opacity=".34"/></pattern><g id="traces" stroke="currentColor" stroke-width=".8"><path d="M-25 130C59 149 64 28 142 47s96 99 264-84"/><path d="M-25 137C64 154 66 35 143 54s97 98 264-84"/><path d="M-25 144C68 160 68 42 144 61s98 97 264-84"/><path d="M-25 151C72 166 70 49 145 68s99 96 264-84"/><path d="M-25 158C76 172 72 56 146 75s100 95 264-84"/><path d="M-25 165C80 178 74 63 147 82s101 94 264-84"/></g></defs><rect width="374" height="138" fill="url(#grid)"/><use href="#traces" color="#72a68e" opacity=".65"/><use href="#traces" transform="translate(1 -55)" color="#65917d" opacity=".48"/><use href="#traces" transform="translate(0 61)" color="#65917d" opacity=".48"/><path d="M-20 142C62 156 76 41 144 61s105 87 259-81" stroke="#c6f398" stroke-width="1.8"/><g stroke="#c6f398" fill="#16392f"><circle cx="141" cy="60" r="5"/><circle cx="256" cy="77" r="5"/><circle cx="141" cy="60" r="11" opacity=".45"/></g><circle cx="141" cy="60" r="2" fill="#d8ffac"/><circle cx="256" cy="77" r="2" fill="#d8ffac"/></svg>`;
+  function brief(rows,now) {
+    const open=R.ordered(rows.filter(R.active)), onWatch=open.filter(r=>R.watch(r,now)), next=open[0];
+    const noTargets=open.length&&!open.some(r=>r.due!==null);
+    const title=onWatch.length?`${tally(onWatch.length,'deadline')} in focus.`:noTargets?'No response targets set yet.':open.length?'The watch window is clear.':'A clear board to start from.';
+    const desc=noTargets?'Set a response or check-in target to make urgency visible.':next ? (onWatch.length ? `First up: ${next.title}.` : `Next in the queue: ${next.title}.`) : (kind==='team'?'Set the roster, then capture the first request with an owner and a response target.':'No open requests for this view.');
+    return `<section class="brief"><div class="brief-copy"><div class="brief-tag"><span class="beacon"></span> SHIFT BRIEF <i></i> NEXT 4 HOURS</div><h2>${e(title)}</h2><p>${e(desc)}</p></div>${art}${next?button('detail','Open first request','arrow','brief-btn',`data-id="${next.id}"`):button('nav','Set up team','users','brief-btn','data-page="settings"')}</section>`;
+  }
+  function metric(label,value,suffix,detail,icon,theme,f) {
+    return `<button class="metric" data-act="nav" data-page="requests" data-filter="${f}"><div class="metric-top"><span>${e(label)}</span><span class="metric-icon ${theme}">${ico(icon,16)}</span></div><div class="metric-number">${e(value)}<small>${e(suffix)}</small></div><span class="metric-info">${e(detail)}</span></button>`;
+  }
+  function queueRows(rows,now) {
+    return rows.map(r=>`<div class="queue-row">${sourceMark(r.source)}<div class="subject"><button data-act="detail" data-id="${r.id}">${e(r.title)}</button><small>${e(r.source)} <span>·</span> ${e(r.ref || r.category)}</small></div>${av(r.owner,true)}${clockPill(r,now)}</div>`).join('');
+  }
+  function loadRows(now) {
+    return roster().map(m=>{
+      const f=R.forecast(board.items.filter(r=>r.owner===m.id),now), n=f.near, cap=m.capacity;
+      const over=cap!==null&&n.hours>cap, pct=cap===null?0:cap===0?(n.hours?100:0):Math.min(100,n.hours/cap*100);
+      return `<button class="load-row" data-act="person" data-person="${m.id}" aria-label="${e(m.name)}: ${estim(n)} estimated, ${cap===null?'no focus budget':hrs(cap)+' planned'}">${av(m.id,true)}<span class="load-person"><span class="load-name"><strong>${e(m.name)}</strong>${over?`<small>${hrs(n.hours-cap)} over</small>`:''}</span><span class="meter ${over?'over':''} ${cap===null?'unset':''}"><b style="width:${pct}%"></b></span></span><span class="load-amount ${over?'over-text':''}"><strong>${hrs(n.hours)}${n.unknown?' + ?':''}</strong><small> / ${cap===null?'–':hrs(cap)}</small></span></button>`;
+    }).join('');
+  }
+  function pipeline(rows,now) {
+    const f=R.forecast(rows,now);
+    const largest=rows.filter(r=>['theirs','incoming'].includes(r.state)&&R.work(r)!==null).sort((a,b)=>R.work(b)-R.work(a)||a.id.localeCompare(b.id))[0];
+    const seg=(key,label,desc,fil)=>`<button class="horizon-row" data-act="nav" data-page="requests" data-filter="${fil}"><span class="horizon-dot ${key}"></span><span class="horizon-name"><b>${e(label)}</b><small>${e(desc)}</small></span><span class="horizon-val">${e(estim(f[key]))}<small>${tally(f[key].count,'request')}</small></span></button>`;
+    return `<section class="panel">${panelHead('OUTLOOK','Work beyond the window')}${seg('blocked','Waiting on others','Potential follow-on effort','theirs')}${seg('incoming','Incoming','Tentative, not committed','incoming')}${seg('later','Later team work','Response target beyond 24h','later')}${seg('unscheduled','Unscheduled team work','Needs a target before forecasting','undated')}${largest?`<button class="future-item" data-act="detail" data-id="${largest.id}"><span class="label">LARGEST KNOWN FOLLOW-ON</span><strong>${e(largest.title)} <span>· ${hrs(R.work(largest))}</span></strong></button>`:''}<p class="panel-note">These estimates are separate from next-24h demand.</p></section>`;
+  }
+  function handoffCard(s,compact=false) {
+    return `<div class="handoff-card ${compact?'compact':''}"><div class="handoff-tags"><span class="positive-tag">${ico('dispatch',13)} ${hrs(s.relief)} less overload</span><span class="soft-tag">${e(s.r.category)} match</span></div><h3>${e(s.r.title)}</h3><div class="people-route">${av(s.from.id,true)}<span>${e(short(s.from))}</span>${ico('arrow',16)}${av(s.to.id,true)}<span>${e(short(s.to))}</span></div>
+      ${compact?'':`<div class="compare"><div><small>${e(short(s.from))} · releasing</small><b>${hrs(s.fromBefore)} → ${hrs(s.fromAfter)}</b><span>of ${hrs(s.from.capacity)} planned</span></div><div><small>${e(short(s.to))} · receiving</small><b>${hrs(s.toBefore)} → ${hrs(s.toAfter)}</b><span>of ${hrs(s.to.capacity)} planned</span></div></div>`}
+      <p>${e(short(s.to))} has room for ${hrs(s.r.effort)} of work and a 30m handoff.</p>${button('handoff','Review handoff','dispatch','btn secondary',`data-id="${s.r.id}" data-to="${s.to.id}"`)}</div>`;
+  }
+  function dashboard(now) {
+    const rows=scoped(), open=R.ordered(rows.filter(R.active)), m=member(person), f=R.forecast(rows,now), sug=fits(now), risk=open.filter(r=>R.watch(r,now)), late=risk.filter(r=>R.clock(r,now)==='late').length;
+    const budgets=roster(), budget=budgets.reduce((s,x)=>s+(x.capacity??0),0), nBudget=budgets.filter(x=>x.capacity!==null).length;
+    const prRows=R.ordered(rows.filter(r=>r.pr&&R.active(r)));
+    return header(m?'PERSON VIEW / 01':'COMMAND CENTER / 01',m?`${m.name}’s overview`:'Team overview',m?`${m.role} · Response targets, estimated demand and possible handoffs.`:'Your security team’s requests, response targets and room to help.')+
+      brief(rows,now)+`<div class="metrics">
+      ${metric('Open requests',open.length,'',`${rows.filter(r=>r.state==='ours').length} need our response`,'requests','mint','open')}
+      ${metric('SLA watch',risk.length,'',`${late} late · ${risk.length-late} due within 4h`,'clock','amber','watch')}
+      ${metric('Near-term effort',number(f.near.hours),'h',f.near.unknown?`+ ${f.near.unknown} unestimated · next 24h`:nBudget?`${hrs(budget)} planned${nBudget<budgets.length?' · partial budget':' · next 24h'}`:'Next 24h · no budget set','load','blue','near')}
+      ${metric('Waiting on others',f.blocked.count,'',`${estim(f.blocked)} follow-on estimate`,'waiting','violet','theirs')}</div>
+      <div class="dashboard-grid"><section class="panel">${panelHead('RESPONSE TARGETS','Priority queue',goLink('requests','View queue'))}
+      ${open.length?`<div class="queue-head"><span>Request / source</span><span>Target</span></div><div class="queue-list">${queueRows(open.slice(0,5),now)}</div><div class="panel-foot"><span>Earliest target first</span><span>${Math.min(open.length,5)} of ${open.length} open</span></div>`:empty('inbox','No open requests','Capture a request when work comes in.',button('new','New request','plus','btn secondary'))}</section>
+      <section class="panel">${panelHead('NEXT 24 HOURS',person?'Individual load':'Team load',button('explain','','info','icon-btn','aria-label="How load is calculated"'))}<div class="load-legend"><span><i></i>Estimated effort</span><span>Effort / budget</span></div><div class="load-list">${loadRows(now)}</div><p class="panel-note">${person?`Waiting: ${estim(f.blocked)} · Incoming: ${estim(f.incoming)}. `:''}Planning estimates, not individual performance.</p></section></div>
+      <div class="dashboard-grid lower"><section class="panel">${panelHead('HUMAN CONFIRMATION','Dispatch desk',goLink('dispatch','View dispatch'))}${sug.length?handoffCard(sug[0],true):empty('dispatch','No clear gain to dispatch','No eligible move reduces overload and fits a skilled teammate’s budget.')}</section>${pipeline(rows,now)}</div>
+      <section class="panel strip">${panelHead('MANUAL OBSERVATIONS','Pull request watch',goLink('prs','View PRs'))}${prRows.length?`<div class="pr-peek">${prRows.slice(0,3).map(r=>`<button data-act="detail" data-id="${r.id}"><span class="peek-ref">${ico('prs',15)}${e(r.pr.ref)}</span><strong>${e(R.stages[r.pr.stage])}</strong><small>Next: ${e(R.nextActor(r,board.members))} · ${r.pr.threads===null?'Threads unknown':tally(r.pr.threads,'open thread')}</small></button>`).join('')}</div>`:empty('prs','No open linked PRs','Add a PR observation to any request.')}</section>`;
+  }
+  function matchesFilter(r,now) {
+    switch(filter) {
+      case 'all': return true; case 'open': return R.active(r); case 'watch': return R.watch(r,now); case 'near': return R.near(r,now);
+      case 'later': return r.state==='ours'&&r.due!==null&&!R.near(r,now);
+      case 'undated': return r.state==='ours'&&r.due===null;
+      default: return r.state===filter;
+    }
+  }
+  const searchHit = r => !query.trim() || [r.title,r.ref,r.pr?.ref,r.source,r.category,who(r.owner),r.waitingOn,r.note].filter(Boolean).join(' ').toLowerCase().includes(query.trim().toLowerCase());
+  function recordsView(now,isPr=false) {
+    const all=scoped(), rows=R.ordered(all.filter(r=>(isPr ? r.pr&&(prFilter==='all'||(prFilter==='open'?R.active(r):!R.active(r))) : matchesFilter(r,now)&&(!source||r.source===source))&&searchHit(r)));
+    return header(isPr?'REVIEW TRACKER / 03':'INTAKE / 02',isPr?'Pull requests':'Request queue',isPr?'Manually recorded PR signals, the next response and unresolved review threads.':'One queue across sources. Response and check-in targets are set per request.')+
+      `<section class="panel ledger"><div class="tools"><label class="search">${ico('search',16)}<input id="query" type="search" aria-label="Search ${isPr?'pull requests':'requests'}" placeholder="Search ${isPr?'pull requests':'requests'}…" value="${e(query)}"></label><label class="select-box"><select id="${isPr?'pr-filter':'filter'}" aria-label="${isPr?'Request completion':'Queue filter'}">${opts(isPr?[['open','Open requests'],['done','Resolved requests'],['all','All requests']]:Object.entries({...filters,later:'Later team work'}),isPr?prFilter:filter)}</select>${ico('down',12)}</label>${isPr?'':`<label class="select-box"><select id="source-filter" aria-label="Source filter">${opts([['','All sources'],...R.sources.map(s=>[s,s])],source)}</select>${ico('down',12)}</label>`}<span class="tools-count">${tally(rows.length,isPr?'PR':'request')}</span></div>
+      ${rows.length?`<div class="list-table ${isPr?'pr-table':''}" role="table" aria-label="${isPr?'PR observations':'Requests'}"><div class="table-head" role="row">${(isPr?['Pull request / request','Reported stage','Next actor','Unresolved']:['Request / source','Next response','Owner','Response target']).map(x=>`<span role="columnheader">${x}</span>`).join('')}</div>
+      ${rows.map(r=>isPr?`<div class="list-row" role="row"><div class="entity" role="cell">${sourceMark('GitHub')}<div class="subject"><button data-act="detail" data-id="${r.id}">${e(r.pr.ref)}</button><small>${e(r.title)}</small></div></div><div role="cell" data-label="Stage">${stageTag(r.pr)}</div><div role="cell" data-label="Next">${e(R.nextActor(r,board.members))}<small class="row-sub">${e(R.states[r.state])}</small></div><div role="cell" data-label="Threads">${threadCount(r.pr)}</div></div>`:
+      `<div class="list-row" role="row"><div class="entity" role="cell">${sourceMark(r.source)}<div class="subject"><button data-act="detail" data-id="${r.id}">${e(r.title)}</button><small>${e(r.source)} · ${e(r.ref || r.category)}</small></div></div><div role="cell" data-label="Response">${stateTag(r)}${['theirs','incoming'].includes(r.state)?`<small class="row-sub">${r.effort===null?'Effort unknown':hrs(R.work(r))+' potential'}</small>`:''}</div><div class="owner-cell" role="cell" data-label="Owner">${av(r.owner,true)}<span>${e(who(r.owner))}</span></div><div role="cell" data-label="Target">${clockPill(r,now)}</div></div>`).join('')}</div>`:empty(isPr?'prs':'inbox',isPr?'No matching pull requests':'No matching requests',!all.length?'Capture a request to start this view.':'Try a different filter, search term or person.',button('new','New request','plus','btn secondary'))}
+      <div class="panel-foot"><span>${isPr?'Unknown means not observed, never zero.':'Targets are wall-clock deadlines, not business hours.'}</span><span>${isPr?'No live GitHub sync':'Earliest target first'}</span></div></section>`;
+  }
+  function dispatchView(now) {
+    const sug=fits(now);
+    return header('WORK ROUTING / 04','Dispatch desk','Only moves with a concrete planning gain appear here. Nothing changes until you confirm.')+
+      `<div class="dispatch-grid"><section class="panel">${panelHead('CURRENT ALTERNATIVES',`${tally(sug.length,'eligible handoff')}`)}${sug.length?sug.map(s=>handoffCard(s)).join(''):empty('dispatch','No eligible handoffs','No move currently passes the skill, budget, deadline and coordination checks.')}</section>
+      <section class="panel rule-panel">${panelHead('DECISION RULE','What earns a suggestion')}<ol class="rules"><li><b>Start with overload</b><span>Only transferable team work due within 24h, owned by someone above their planned focus budget.</span></li><li><b>Find a real fit</b><span>The recipient needs a matching skill and room for the work plus 30m of coordination. The deadline must leave that much time.</span></li><li><b>Protect the forecast</b><span>Both people need budgets, sized near-term work and no unscheduled team work. Relief must exceed 30m.</span></li></ol><p class="panel-note">Each option is independent. A confirmation recalculates all proposals. This is a planning aid, not a staffing policy.</p></section></div>`;
+  }
+  function settingsView() {
+    const other=kind==='sample'?'team':'sample';
+    return header('CONFIGURATION / 05','Workspace settings','Choose a dataset and maintain the planning assumptions behind this board.',false)+
+      `<div class="settings-grid"><section class="panel">${panelHead('DATASET','Workspace data')}<div class="settings-body"><span class="dataset ${kind}">${ico(kind==='sample'?'flask':'layers',14)}${kind==='sample'?'Sample data':'Team data'}</span><h3>${kind==='sample'?'You’re exploring a sample.':'You’re in the team workspace.'}</h3><p>${kind==='sample'?'Names, references, deadlines and estimates are fictional. Sample edits stay here. The separate team workspace starts empty.':'Requests here are manually maintained. Switching to the sample does not delete or mix either dataset.'}</p>${button('switch',other==='team'?'Open team workspace':'Open sample workspace','arrow','btn primary',`data-kind="${other}"`)}</div></section>
+      <section class="panel">${panelHead('PERSISTENCE','Where changes go')}<div class="settings-body"><span class="device-icon">${ico(shared?'server':'local',22)}</span><h3>${shared?'Shared on this server':'Only in this browser'}</h3><p>${shared?'All five people can use the same server. Other open boards refresh every 5s; stale edits are rejected, not silently overwritten.':'This standalone page saves to browser storage. For team-wide handoffs, run the bundled Node server and open the same board there. Local edits are not uploaded or copied automatically.'}</p><small>No Slack, Jira, GitHub or AI service is connected.</small></div></section></div>
+      <section class="panel strip">${panelHead('PLANNING INPUTS','Team roster')}<p class="roster-intro">Set each person’s focus budget for a rolling 24-hour window and the disciplines they can receive. Blank is unknown; zero means unavailable.</p><div class="roster">${board.members.map(m=>`<div class="roster-row">${av(m.id)}<div class="roster-name"><b>${e(m.name)}</b><small>${e(m.role)}</small></div><span class="roster-skills">${e(m.skills.join(' · ') || 'No receiving skills set')}</span><span class="budget">${m.capacity===null?'No budget':hrs(m.capacity)+' budget'}</span>${button('member','Edit','edit','btn small',`data-id="${m.id}" aria-label="Edit ${e(m.name)}"`)}</div>`).join('')}</div></section>`;
+  }
+  function focusKey(el) {
+    if (!el || el===document.body || el===main || dialog.contains(el)) return null;
+    if (el.id) return {id:el.id};
+    if (el.dataset?.act) return {data:{...el.dataset},region:rail.contains(el)?'rail':top.contains(el)?'top':'main'};
+    return null;
+  }
+  function restore(key) {
+    if (!key || dialog.open) return;
+    const root=key.region==='rail'?rail:key.region==='top'?top:main;
+    const el=key.id?$(key.id):[...root.querySelectorAll('[data-act]')].find(n=>Object.entries(key.data).every(([k,v])=>n.dataset[k]===v));
+    if (el) el.focus({preventScroll:true});
+  }
+  function render(preserve=true) {
+    if (!board) return;
+    const el=document.activeElement, key=preserve?focusKey(el):null, caret=el?.id==='query'?[el.selectionStart,el.selectionEnd]:null, now=Date.now();
+    rail.innerHTML=railHtml(now); top.innerHTML=topHtml(now);
+    main.innerHTML=page==='overview'?dashboard(now):page==='requests'?recordsView(now):page==='prs'?recordsView(now,true):page==='dispatch'?dispatchView(now):settingsView();
+    document.title=`${pages[page]} · Relay`;
+    restore(key); if(caret&&document.activeElement?.id==='query') $('query').setSelectionRange(...caret);
+  }
+  function setMenu(value) {
+    menu=value; document.body.classList.toggle('menu-open',menu); $('veil').hidden=!menu;
+    document.querySelector('.mobile-toggle')?.setAttribute('aria-expanded',String(menu));
+    if(menu) rail.querySelector('button')?.focus(); else if(matchMedia('(max-width: 930px)').matches) document.querySelector('.mobile-toggle')?.focus({preventScroll:true});
+  }
+  function route(scroll=true) {
+    const [name,qs='']=location.hash.slice(1).split('?'), p=new URLSearchParams(qs), prev=page;
+    page=Object.hasOwn(pages,name)?name:'overview';
+    person=/^p[1-5]$/.test(p.get('person')||'')?p.get('person'):'';
+    filter=Object.hasOwn(filters,p.get('filter'))||p.get('filter')==='later'?p.get('filter'):'open';
+    source=R.sources.includes(p.get('source'))?p.get('source'):'';
+    prFilter=['open','all','done'].includes(p.get('pr'))?p.get('pr'):'open';
+    if(prev!==page) query='';
+    if(menu) setMenu(false);
+    if(dialog.open) closeDialog();
+    render(!scroll);
+    if(scroll) { window.scrollTo(0,0); main.focus({preventScroll:true}); }
+  }
+  function go(dest,extra={}) {
+    const p=new URLSearchParams(), id=extra.person??person;
+    if(id) p.set('person',id);
+    if(dest==='requests') {
+      if(extra.filter&&extra.filter!=='open') p.set('filter',extra.filter);
+      if(extra.source) p.set('source',extra.source);
+    }
+    if(dest==='prs'&&extra.pr&&extra.pr!=='open') p.set('pr',extra.pr);
+    const h='#'+dest+(p.size?'?'+p:'');
+    if(location.hash===h) route(); else location.hash=h;
+  }
+  function setWarning(text) {
+    warning=text; const w=$('storage-warning'); w.textContent=text; w.hidden=!text;
+  }
+  function toast(text) {
+    const t=$('toast'); clearTimeout(noticeTimer); t.textContent=text; t.classList.add('visible');
+    noticeTimer=setTimeout(()=>t.classList.remove('visible'),3800);
+  }
+  function failure(text) {
+    const box=dialog.open?$('form-error'):null;
+    if(box) { box.textContent=text; box.hidden=false; box.focus(); }
+    else setWarning(text);
+  }
+  const errText = err => err instanceof Error ? err.message : 'Unexpected workspace error.';
+  function verify(env,k) {
+    if(!env || !Number.isSafeInteger(env.revision) || env.revision<1) throw Error('Invalid saved revision. The existing data was not replaced.');
+    R.check(env.board,k); return env;
+  }
+  async function api(k,method='GET',body) {
+    const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),10000);
+    try {
+      const res=await fetch(`/api/boards/${k}`,{method,signal:controller.signal,cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+      const result=await res.json();
+      if(!res.ok) { const ex=Error(result.error || `Server returned ${res.status}.`); ex.status=res.status; throw ex; }
+      return verify(result,k);
+    } finally { clearTimeout(timer); }
+  }
+  function localRead(k,create=false) {
+    const raw=localStorage.getItem(prefix+k);
+    if(raw!==null) return verify(JSON.parse(raw),k);
+    if(!create) throw Error('This browser copy is missing. Reload to initialize a new workspace.');
+    const env=verify({revision:1,board:R.seed(k)},k);
+    localStorage.setItem(prefix+k,JSON.stringify(env));
+    return env;
+  }
+  const lock=(k,fn)=>location.protocol!=='file:'&&navigator.locks?.request?navigator.locks.request(prefix+k,fn):fn();
+  function install(env) { rev=env.revision; board=env.board; }
+  async function load(k) {
+    const g=++generation; kind=k; board=null; rev=0; if(dialog.open) closeDialog(); if(menu) setMenu(false);
+    setWarning(''); rail.innerHTML=''; top.innerHTML=''; main.innerHTML='<div class="loading">Opening Relay workspace…</div>';
+    try {
+      const env=shared?await api(k):await lock(k,()=>localRead(k,true));
+      if(g!==generation) return;
+      install(env);
+      try { localStorage.setItem(pref,k); } catch { setWarning('Workspace choice cannot be remembered by this browser.'); }
+      route(false);
+    } catch(err) {
+      if(g!==generation) return;
+      main.innerHTML=`<section class="panel start-error">${panelHead('RELAY / STORAGE','Workspace unavailable')}<div class="settings-body"><p>${e(errText(err))}</p><p>${shared?'Check the server or secure tunnel. There is no local fallback for shared edits.':'Browser storage must be available to save this page. Try a normal browser window or the bundled shared server. Existing data was not replaced.'}</p>${button('retry','Retry','reset','btn primary')}</div></section>`;
+    }
+  }
+  async function refresh() {
+    if(!board||busy||polling) return;
+    const k=kind,g=generation; polling=true;
+    try {
+      const env=shared?await api(k):localRead(k);
+      if(g!==generation||busy) return;
+      if(env.revision<rev) throw Error('The saved revision went backwards. Reload before editing.');
+      if(env.revision>rev) {
+        install(env); render(); if(modal?.type==='detail') detail(modal.id);
+      }
+      if(warning) setWarning('');
+    } catch(err) {
+      if(g===generation) setWarning(`${shared?'Shared refresh failed':'Browser storage unavailable'}: ${errText(err)} Showing the last loaded data.`);
+    } finally { polling=false; }
+  }
+  async function commit(expected,change,success) {
+    if(busy) return false;
+    busy=true; const k=kind; if($('form-error')) $('form-error').hidden=true;
+    dialog.setAttribute('aria-busy','true');
+    const changed='The board changed while this view was open. Nothing was saved. Close it and reopen the latest version before retrying.';
+    try {
+      if(expected!==rev) throw Error(changed);
+      const next=JSON.parse(JSON.stringify(board)); change(next,Date.now()); R.check(next,k);
+      let env;
+      if(shared) env=await api(k,'PUT',{baseRevision:expected,board:next});
+      else env=await lock(k,()=>{
+        const latest=localRead(k);
+        if(latest.revision!==expected) { install(latest); render(); throw Error(changed); }
+        const value={revision:expected+1,board:next};
+        localStorage.setItem(prefix+k,JSON.stringify(value)); return value;
+      });
+      install(env); setWarning(''); closeDialog(); render(); toast(success); return true;
+    } catch(err) {
+      if(err.status===409) {
+        try { const latest=await api(k); install(latest); render(); }
+        catch(readError) { setWarning(`Could not load the latest shared state: ${errText(readError)}`); }
+        failure(changed);
+      } else failure(`Save not confirmed: ${errText(err)}`);
+      return false;
+    } finally { busy=false; dialog.removeAttribute('aria-busy'); }
+  }
+  function closeDialog() {
+    if(dialog.open) dialog.close();
+    modal=null; restore(returnFocus); returnFocus=null;
+  }
+  function show(type,title,kicker,content,meta={}) {
+    if(!dialog.open) returnFocus=focusKey(document.activeElement);
+    modal={type,rev,...meta};
+    dialog.className=type==='edit'?'wide-dialog':'';
+    dialog.innerHTML=`<div class="dialog-head"><div><div class="label">${e(kicker)}</div><h2 id="dialog-title" tabindex="-1">${e(title)}</h2></div><button class="icon-btn" type="button" aria-label="Close dialog" data-act="close">${ico('close')}</button></div><div class="dialog-scroll"><div class="form-error" id="form-error" role="alert" tabindex="-1" hidden></div>${content}</div>`;
+    if(!dialog.open) dialog.showModal();
+    $('dialog-title').focus({preventScroll:true}); dialog.querySelector('.dialog-scroll').scrollTop=0;
+  }
+  const externalLink=(url,label)=>url&&R.linkOk(url)?`<a class="text-btn" href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(label)} ${ico('external',13)}</a>`:'';
+  function detail(id) {
+    const r=board.items.find(x=>x.id===id); if(!r) return;
+    const now=Date.now(), p=r.pr;
+    show('detail',r.title,`REQUEST DETAIL / ${r.category}`,`<div class="detail-body"><div class="detail-tags">${stateTag(r)}${clockPill(r,now)}</div>
+      <div class="facts"><div><small>Owner</small><b class="person-inline">${av(r.owner,true)}${e(who(r.owner))}</b></div><div><small>Next actor</small><b>${e(R.nextActor(r,board.members))}</b></div><div><small>Response / check-in target</small><b>${r.due===null?'Not set':e(fullDate(r.due))}</b></div><div><small>Estimated team effort</small><b>${r.effort===null?'Unknown':hrs(r.effort)}${r.handoff?' + 30m handoff':''}</b></div></div>
+      <div class="detail-source">${sourceMark(r.source)}<div><small>${e(r.source)} reference</small><strong>${e(r.ref||'No reference recorded')}</strong></div>${externalLink(r.url,'Open source')}</div>
+      ${r.note?`<div class="note"><div class="label">WORKING NOTE</div><p>${e(r.note)}</p></div>`:''}
+      ${p?`<div class="pr-detail"><div class="label">${ico('prs',14)} PR OBSERVATION · MANUAL</div><h3>${e(p.ref)}</h3><div class="detail-tags">${stageTag(p)}<span>Unresolved: ${threadCount(p)}</span></div><p>Next: ${e(R.nextActor(r,board.members))} · Recorded ${e(shortDate(p.observed))}</p>${externalLink(p.url,'Open pull request')}</div>`:''}
+      <details class="activity"><summary>Recent activity <span>${r.log.length}</span></summary>${r.log.slice().reverse().map(v=>`<div><time>${e(shortDate(v.at))}</time><span>${e(v.text)}</span></div>`).join('')}</details>
+      </div><div class="dialog-foot">${button('resolve',r.state==='done'?'Reopen for team':'Mark resolved',r.state==='done'?'reset':'check','btn secondary',`data-id="${id}"`)}${button('edit','Edit request','edit','btn primary',`data-id="${id}"`)}</div>`,{id});
+  }
+  function localTime(t) {
+    if(t===null) return '';
+    const d=new Date(t), pad=x=>String(x).padStart(2,'0');
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  const input=(name,value='',attr='')=>`<input name="${name}" value="${e(value)}" ${attr}>`;
+  const sel=(name,entries,value)=>`<select name="${name}">${opts(entries,value)}</select>`;
+  const field=(label,control,wide=false,help='')=>`<label class="field${wide?' full':''}"><span>${e(label)}</span>${control}${help?`<small>${e(help)}</small>`:''}</label>`;
+  const check=(name,title,sub,yes=false)=>`<label class="check-line"><input type="checkbox" name="${name}"${yes?' checked':''}><span><b>${e(title)}</b>${sub?`<small>${e(sub)}</small>`:''}</span></label>`;
+  const urlInput=(name,value)=>input(name,value,'type="url" maxlength="2048" placeholder="https://…"');
+  function edit(id='') {
+    const prior=id&&board.items.find(r=>r.id===id); if(id&&!prior) return;
+    const r=prior||{...R.record('',Date.now()),owner:person}, p=r.pr;
+    show('edit',id?'Edit request':'New request',kind==='sample'?'SAMPLE DATA / MANUAL ENTRY':'TEAM DATA / MANUAL ENTRY',`<form id="request-form"><div class="form-body"><div class="form-grid">
+      ${field('Request title',input('title',r.title,'required maxlength="140" placeholder="What needs a response?"'),true)}
+      ${field('Owner',sel('owner',[['','Unassigned'],...board.members.map(m=>[m.id,m.name])],r.owner))}${field('Discipline',sel('category',R.categories.map(s=>[s,s]),r.category))}
+      ${field('Source',sel('source',R.sources.map(s=>[s,s]),r.source))}${field('Source reference',input('ref',r.ref,'maxlength="160" placeholder="SEC-142 or #sec-oncall"'))}
+      ${field('Source link',urlInput('url',r.url),true)}
+      </div><h3 class="form-section">Response & planning</h3><div class="form-grid">
+      ${field('Next response',sel('state',Object.entries(R.states),r.state))}${field('Response / check-in target',input('due',localTime(r.due),'type="datetime-local"'),false,'Local time. Blank means no target.')}
+      <div class="full" id="counterpart-field"${r.state==='theirs'?'':' hidden'}>${field('Waiting on whom?',input('waitingOn',r.waitingOn,'maxlength="100" placeholder="Person or team"'))}</div>
+      ${field('Estimated team effort (hours)',input('effort',r.effort??'','type="number" min=".25" step=".25" max="500" placeholder="Unknown"'),false,'For waiting / incoming work, enter potential follow-on effort.')}
+      ${check('transferable','Transferable','Enough context is available for someone else to take this work.',r.transferable)}
+      ${field('Working note',`<textarea name="note" rows="2" maxlength="2000" placeholder="Next action, context or handoff details">${e(r.note)}</textarea>`,true)}
+      </div><div class="pr-form">${check('hasPr','Track a pull request','Manually record signals; nothing is fetched from GitHub.',!!p)}
+      <div id="pr-fields" class="form-grid"${p?'':' hidden'}>${field('PR reference',input('prRef',p?.ref,'maxlength="160" placeholder="team/repo#123"'))}${field('Reported stage',sel('stage',Object.entries(R.stages),p?.stage||'unknown'))}
+      ${field('PR link',urlInput('prUrl',p?.url||''))}${field('Unresolved review threads',input('threads',p?.threads??'','type="number" min="0" max="10000" step="1" placeholder="Unknown"'),false,'Blank is unknown. Enter 0 only if observed.')}
+      ${p?check('rechecked','Rechecked now','Refresh the observation time even if signals are unchanged.'):''}</div></div>
+      </div><div class="dialog-foot">${button('close','Cancel','','btn secondary')}<button class="btn primary" type="submit">${ico('check',16)} ${id?'Save changes':'Create request'}</button></div></form>`,{id});
+    togglePrFields();
+  }
+  function togglePrFields() {
+    const f=$('request-form'); if(!f) return;
+    const on=f.elements.hasPr.checked; $('pr-fields').hidden=!on;
+    for (const el of $('pr-fields').querySelectorAll('input,select')) el.disabled=!on;
+    f.elements.prRef.required=on;
+  }
+  function editMember(id) {
+    const m=member(id);
+    show('member',`Edit ${m.name}`,'TEAM ROSTER / PLANNING INPUT',`<form id="member-form"><div class="form-body"><div class="form-grid">
+      ${field('Display name',input('name',m.name,'required maxlength="50"'),true)}
+      ${field('Focus budget (hours / next 24h)',input('capacity',m.capacity??'','type="number" step=".25" min="0" max="24" placeholder="Not set"'),true,'A planning allowance, not a utilization or performance target.')}
+      </div><fieldset class="skills"><legend>Can receive work in</legend>${R.categories.map(s=>`<label><input type="checkbox" name="skill" value="${e(s)}"${m.skills.includes(s)?' checked':''}>${e(s)}</label>`).join('')}</fieldset></div>
+      <div class="dialog-foot">${button('close','Cancel','','btn secondary')}<button class="btn primary">Save teammate</button></div></form>`,{id});
+  }
+  function explain() {
+    show('explain','How to read team load','PLANNING MODEL / NEXT 24H',`<div class="detail-body prose"><p><b>Near-term effort</b> sums known remaining team effort on “Team to act” requests due in the next 24 hours, including overdue work. A confirmed transfer adds 30 minutes to that item. Unknown effort is reported separately.</p><p><b>Focus budget</b> is what each person plans to make available in a rolling 24-hour window. An amber bar means known effort exceeds that budget. This is not a measure of output or performance.</p><p><b>Waiting, incoming, unscheduled and later work</b> are shown separately in the outlook. Unassigned work appears in team totals but not in any person’s bar.</p><p><b>SLA watch</b> flags an open request when its owner-set response or check-in target is late or within four hours. Elapsed wall time is used; there is no business-hours or organizational SLA policy built in.</p></div><div class="dialog-foot">${button('close','Got it','check','btn primary')}</div>`);
+  }
+  function handoff(id,toId) {
+    const s=R.suggestions(board,Date.now()).find(x=>x.r.id===id&&x.to.id===toId);
+    if(!s) { render(); toast('This move no longer qualifies.'); return; }
+    show('handoff','Confirm this handoff','DISPATCH / HUMAN DECISION',`<div class="detail-body"><span class="positive-tag">${ico('dispatch',14)} ${hrs(s.relief)} less overload</span><h3 class="transfer-title">${e(s.r.title)}</h3><div class="people-route">${av(s.from.id,true)} ${e(s.from.name)} ${ico('arrow',16)} ${av(s.to.id,true)} ${e(s.to.name)}</div>
+      <div class="compare"><div><small>${e(short(s.from))} · releasing</small><b>${hrs(s.fromBefore)} → ${hrs(s.fromAfter)}</b><span>of ${hrs(s.from.capacity)} planned</span></div><div><small>${e(short(s.to))} · receiving</small><b>${hrs(s.toBefore)} → ${hrs(s.toAfter)}</b><span>of ${hrs(s.to.capacity)} planned</span></div></div>
+      <p class="muted">${e(short(s.to))} covers ${e(s.r.category)}. Their projected total includes ${hrs(s.r.effort)} of work and 30m for coordination. The response target stays unchanged.</p><p class="info-note">${ico(shared?'server':'local',16)} ${shared?'Changes ownership on this shared board.':'Changes ownership only in this browser copy.'} No source system is updated.</p></div><div class="dialog-foot">${button('close','Keep assignment','','btn secondary')}${button('confirm','Confirm handoff','check','btn primary')}</div>`,{id,toId});
+  }
+  async function saveRequest(f) {
+    const v=new FormData(f), val=k=>String(v.get(k)??'').trim(), num=k=>val(k)===''?null:Number(val(k)), {id,rev:expected}=modal;
+    await commit(expected,(b,now)=>{
+      const existing=id?b.items.find(r=>r.id===id):null;
+      if(id&&!existing) throw Error('This request no longer exists.');
+      const newId=()=>`r-${Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,'0')).join('')}`;
+      const r=existing||R.record(newId(),now), oldState=r.state, oldOwner=r.owner, oldPr=r.pr;
+      const due=val('due')===localTime(r.due)?r.due:val('due')?new Date(val('due')).getTime():null;
+      const s=val('state');
+      Object.assign(r,{title:val('title'),owner:val('owner'),category:val('category'),source:val('source'),ref:val('ref'),url:val('url'),state:s,waitingOn:s==='theirs'?val('waitingOn'):'',due,effort:num('effort'),transferable:v.has('transferable'),note:val('note'),resolved:s==='done'?(r.resolved??now):null});
+      if(oldOwner!==r.owner) r.handoff=null;
+      if(v.has('hasPr')) {
+        const signals={ref:val('prRef'),url:val('prUrl'),stage:val('stage'),threads:num('threads')};
+        r.pr={...signals,observed:oldPr&&!v.has('rechecked')&&Object.entries(signals).every(([k,x])=>x===oldPr[k])?oldPr.observed:now};
+      } else r.pr=null;
+      const changes=[];
+      if(existing&&r.owner!==oldOwner) changes.push(`${who(oldOwner)} → ${who(r.owner)}`);
+      if(existing&&r.state!==oldState) changes.push(`${R.states[oldState]} → ${R.states[r.state]}`);
+      if(r.pr&&oldPr?.observed!==r.pr.observed) changes.push('PR observation recorded');
+      R.event(r,(id?'Request updated':'Request captured')+(changes.length?`: ${changes.join('; ')}`:'.'),now);
+      if(!existing) b.items.push(r);
+    },id?'Request updated.':'Request captured.');
+  }
+  document.addEventListener('submit',async ev=>{
+    const f=ev.target;
+    if(f.id!=='request-form'&&f.id!=='member-form') return;
+    ev.preventDefault(); if(busy||!modal) return;
+    if(f.id==='request-form') await saveRequest(f);
+    else {
+      const v=new FormData(f), {id,rev:expected}=modal;
+      await commit(expected,b=>{
+        const m=b.members.find(x=>x.id===id); m.name=String(v.get('name')).trim();
+        m.capacity=v.get('capacity')===''?null:Number(v.get('capacity')); m.skills=v.getAll('skill');
+      },'Teammate updated. Forecasts recalculated.');
+    }
+  });
+  document.addEventListener('click',async ev=>{
+    if(ev.target.closest('.skip')) { ev.preventDefault(); main.focus(); return; }
+    if(ev.target===$('veil')) { setMenu(false); return; }
+    const btn=ev.target.closest('[data-act]'); if(!btn||busy) return;
+    const d=btn.dataset;
+    switch(d.act) {
+      case 'retry': await load(kind); break;
+      case 'menu': setMenu(!menu); break;
+      case 'nav': query=''; go(d.page,{person:d.person??person,filter:d.filter}); break;
+      case 'person': go('overview',{person:d.person}); break;
+      case 'new': edit(); break; case 'detail': detail(d.id); break; case 'edit': edit(d.id); break;
+      case 'close': closeDialog(); break; case 'explain': explain(); break;
+      case 'member': editMember(d.id); break; case 'handoff': handoff(d.id,d.to); break;
+      case 'switch': query=''; await load(d.kind); break;
+      case 'confirm': {
+        if(modal?.type!=='handoff') return;
+        const {id,toId,rev:expected}=modal; await commit(expected,(b,now)=>R.transfer(b,id,toId,now),'Handoff confirmed. Ownership and load updated.'); break;
+      }
+      case 'resolve': {
+        if(modal?.type!=='detail') return;
+        const id=d.id, done=board.items.find(r=>r.id===id)?.state==='done';
+        await commit(modal.rev,(b,now)=>{
+          const r=b.items.find(x=>x.id===id); r.state=done?'ours':'done'; r.resolved=done?null:now; r.waitingOn='';
+          R.event(r,done?'Reopened for a team response.':'Marked resolved.',now);
+        },done?'Request reopened for the team.':'Request resolved.'); break;
+      }
+    }
+  });
+  document.addEventListener('change',ev=>{
+    const el=ev.target;
+    if(el.id==='scope') go(page,{person:el.value,filter,source,pr:prFilter});
+    if(el.id==='filter') go('requests',{filter:el.value,source});
+    if(el.id==='source-filter') go('requests',{source:el.value,filter});
+    if(el.id==='pr-filter') go('prs',{pr:el.value});
+    if(el.name==='hasPr') togglePrFields();
+    if(el.name==='state'&&$('counterpart-field')) $('counterpart-field').hidden=el.value!=='theirs';
+  });
+  document.addEventListener('input',ev=>{ if(ev.target.id==='query') { query=ev.target.value; render(); } });
+  dialog.addEventListener('cancel',ev=>{ ev.preventDefault(); if(!busy) closeDialog(); });
+  document.addEventListener('keydown',ev=>{
+    if(ev.key==='Escape'&&menu) setMenu(false);
+    if(menu&&ev.key==='Tab') {
+      const controls=[...rail.querySelectorAll('button')];
+      if(ev.shiftKey&&document.activeElement===controls[0]) { ev.preventDefault(); controls.at(-1)?.focus(); }
+      if(!ev.shiftKey&&document.activeElement===controls.at(-1)) { ev.preventDefault(); controls[0]?.focus(); }
+    }
+  });
+  addEventListener('hashchange',()=>route());
+  addEventListener('storage',ev=>{ if(!shared&&(!ev.key||ev.key===prefix+kind)) void refresh(); });
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) { void refresh(); tick(); } });
+  matchMedia('(max-width: 930px)').addEventListener('change',m=>{ if(!m.matches&&menu) setMenu(false); });
+  function tick() {
+    if(!board||busy||document.hidden) return;
+    if(!dialog.open&&document.activeElement?.tagName!=='SELECT') render();
+    const now=Date.now();
+    for(const node of document.querySelectorAll('[data-clock]')) {
+      const r=board.items.find(x=>x.id===node.dataset.clock); if(!r) continue;
+      const c=deadline(r,now); node.className=`chip clock-${c.state}`; node.lastElementChild.textContent=c.text;
+    }
+  }
+  setInterval(tick,15000);
+  if(shared) setInterval(()=>{ if(!document.hidden) void refresh(); },5000);
+  let initial='sample';
+  try { if(localStorage.getItem(pref)==='team') initial='team'; } catch { /* Shared boards do not require browser storage. */ }
+  void load(initial);
+})();
+</script>
+</body>
+</html>
